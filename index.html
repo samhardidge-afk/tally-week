@@ -1,0 +1,1609 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tally Week</title>
+<meta name="description" content="A personal weekly training log: gym, classes, runs, food and rest, Monday to Sunday.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tally Week">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  /* Layout: header (week range, nav, save status) > four stat cards > seven day tiles (stacked rows on phones) > year-at-a-glance strip > patterns > backup.
+     Colour only appears when something is logged: coral = gym, violet = class, teal = run, amber = food, blue = rest, grey = didn't exercise. */
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --surface-2: #E6EAF1;
+  --ink: #161B26;
+  --ink-soft: #586175;
+  --line: #D6DCE6;
+  --gym: #FF5A4E;
+  --cls: #A78BFA;
+  --run: #14B8A6;
+  --food: #FFB400;
+  --rest: #4F8DF7;
+  --skip: #8A93A8;
+  --proc: #E0679A;
+  --binge: #A23B2A;
+  --med: #2E9E6B;
+  --on-color: #12161F;
+  --focus: #2F5BFF;
+  --veil: rgba(15, 18, 26, 0.5);
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1117;
+    --surface: #171B24;
+    --surface-2: #222836;
+    --ink: #EEF1F7;
+    --ink-soft: #9BA5B8;
+    --line: #2B3243;
+    --gym: #FF7468;
+    --cls: #B9A2FF;
+    --run: #2DD4BF;
+    --food: #FFC83D;
+    --rest: #6FA3FF;
+    --skip: #A3ACBF;
+  --proc: #F08AB5;
+    --binge: #E0735E;
+    --med: #4CC793;
+    --focus: #8CA8FF;
+    --veil: rgba(0, 0, 0, 0.62);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1117;
+  --surface: #171B24;
+  --surface-2: #222836;
+  --ink: #EEF1F7;
+  --ink-soft: #9BA5B8;
+  --line: #2B3243;
+  --gym: #FF7468;
+  --cls: #B9A2FF;
+  --run: #2DD4BF;
+  --food: #FFC83D;
+  --rest: #6FA3FF;
+  --skip: #A3ACBF;
+  --proc: #F08AB5;
+  --binge: #E0735E;
+  --med: #4CC793;
+  --focus: #8CA8FF;
+  --veil: rgba(0, 0, 0, 0.62);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-inline: 16px;
+  padding-block: 20px 72px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 800; line-height: 1; }
+h2 { font-size: 22px; font-weight: 800; }
+h3 { font-size: 16px; font-weight: 800; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sync { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.sync[data-state="error"] { color: var(--ink); border-color: var(--gym); }
+.nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 22px; line-height: 1; display: grid; place-items: center; }
+.range { display: flex; flex-direction: column; align-items: center; min-width: 124px; font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.1; }
+.range small { font: 600 12px var(--font-body); color: var(--ink-soft); letter-spacing: 0.1em; }
+.pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.pill.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat .big { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat .big small { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 4px; font-family: var(--font-body); }
+.stat .gtypes { font-size: 13px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.stat .lab { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-soft); flex: none; }
+.dot.gym { background: var(--gym); } .dot.cls { background: var(--cls); } .dot.run { background: var(--run); } .dot.food { background: var(--food); } .dot.rest { background: var(--rest); }
+
+/* notices */
+.notice { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.notice p { max-width: 60ch; color: var(--ink-soft); }
+.notice strong { color: var(--ink); }
+
+/* week tiles */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.day {
+  appearance: none; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px; min-height: 168px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0;
+}
+.day.filled { border-color: transparent; color: var(--on-color); }
+.day.future:not(.filled) { opacity: 0.7; }
+.day.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.dhead { display: flex; flex-direction: column; gap: 2px; }
+.dow { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dnum { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.drow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prot { font-weight: 800; font-size: 15px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; border-radius: 999px; padding: 5px 9px; background: var(--surface-2); color: var(--ink); }
+.filled .prot { background: rgba(255, 255, 255, 0.82); color: var(--on-color); }
+.prot.hit { box-shadow: inset 0 0 0 2px var(--med); }
+.todaytag { font-size: 10px; letter-spacing: 0.08em; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 2px 7px; }
+.filled .todaytag { background: var(--on-color); color: #fff; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: rgba(255, 255, 255, 0.62); color: var(--on-color); overflow-wrap: anywhere; }
+.plus { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+
+/* year strip */
+.sectionhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+.sectionhead p { color: var(--ink-soft); font-size: 14px; }
+.yearbox { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; gap: 8px; }
+.ywd { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; margin-top: 19px; font-size: 10px; color: var(--ink-soft); line-height: 14px; flex: none; width: 26px; }
+.yscroll { overflow-x: auto; min-width: 0; padding-bottom: 6px; }
+.ymonths { display: grid; grid-template-columns: repeat(53, 14px); gap: 3px; height: 16px; font-size: 11px; color: var(--ink-soft); margin-bottom: 3px; width: max-content; }
+.ymonths span { grid-row: 1; white-space: nowrap; line-height: 16px; }
+.ygrid { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; width: max-content; }
+.ycell.sm { width: 14px; height: 14px; aspect-ratio: auto; border-radius: 4px; font-size: 0; }
+#yearView { margin-left: auto; }
+.months.compact { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.compact .month { padding: 10px 10px 12px; gap: 6px; border-radius: 14px; }
+.compact .mhead h3 { font-size: 14px; }
+.compact .mhead span { display: none; }
+.compact .mdow { display: none; }
+.compact .mgrid { gap: 3px; }
+.compact .ycell { font-size: 0; border-radius: 4px; }
+.compact .ycell.today { outline-offset: 0; }
+/* year: one card per month, newest first */
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
+.month { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.month.current { border-color: var(--ink); }
+.mhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mhead h3 { font-size: 17px; }
+.mhead span { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.mdow { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-align: center; letter-spacing: 0.04em; }
+.ycell { appearance: none; aspect-ratio: 1; width: 100%; min-width: 0; border-radius: 8px; border: 0; padding: 0; background: var(--surface-2); color: var(--ink-soft); cursor: pointer; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
+.ycell.filled { color: var(--on-color); }
+.ycell.future { opacity: 0.45; }
+.ycell.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 4px; background: var(--surface-2); }
+
+/* patterns */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card .insight { font-size: 14px; color: var(--ink-soft); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; }
+.barcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+.bar { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: var(--surface-2); }
+.bar.on { background: var(--gym); }
+.bar.run { background: var(--run); }
+.barval { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.barlab { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.hl .barlab { color: var(--ink); font-weight: 700; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 28px; align-items: center; gap: 8px; font-size: 14px; }
+.track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; background: var(--gym); border-radius: 999px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.kv b { font-variant-numeric: tabular-nums; }
+
+/* backup */
+.backup { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.backup p { color: var(--ink-soft); font-size: 14px; flex: 1 1 280px; }
+.fileinput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* editor sheet */
+.overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.scrim { position: absolute; inset: 0; background: var(--veil); }
+.sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto;
+  background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 16px; outline: none;
+}
+@media (min-width: 700px) {
+  .overlay { align-items: center; }
+  .sheet { border-radius: 22px; }
+}
+.sheethead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.sheethead p { color: var(--ink-soft); font-size: 14px; }
+.x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 22px; line-height: 1; flex: none; }
+.toggles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 420px) { .toggles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tog { appearance: none; border: 2px solid var(--line); background: var(--surface); border-radius: 16px; padding: 14px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; align-items: center; min-width: 0; }
+.tog .tname { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+.tog .tstate { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.tog[aria-pressed="true"] { border-color: transparent; color: var(--on-color); }
+.tog[aria-pressed="true"] .tstate { color: var(--on-color); }
+.tog.gym[aria-pressed="true"] { background: var(--gym); }
+.tog.cls[aria-pressed="true"] { background: var(--cls); }
+.tog.run[aria-pressed="true"] { background: var(--run); }
+.tog.food[aria-pressed="true"] { background: var(--food); }
+.restrow { display: flex; justify-content: flex-start; align-items: center; gap: 10px; flex-wrap: wrap; }
+.restbtn { appearance: none; border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 600; min-height: 40px; }
+.restbtn[aria-pressed="true"] { background: var(--rest); border-color: transparent; color: var(--on-color); }
+.restbtn.skip[aria-pressed="true"] { background: var(--skip); }
+.dot.skip { background: var(--skip); }
+.bar.skipbar { background: var(--skip); }
+.fill.skipfill { background: var(--skip); }
+.card.wide { grid-column: 1 / -1; }
+.cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.skipgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.skipcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.row.rr { grid-template-columns: 112px minmax(0, 1fr) 28px; }
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.notes li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.notes .when { font-weight: 700; font-size: 13px; }
+.notes .why { color: var(--ink-soft); font-size: 13px; }
+.words { font-size: 13px; color: var(--ink-soft); }
+.panel { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+.panel h3 { display: flex; align-items: center; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { appearance: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; min-height: 38px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* multi-select pills are real checkboxes: the browser flips :checked itself, so a tap always shows */
+.opt { position: relative; display: inline-flex; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt span { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; min-height: 38px; user-select: none; }
+.opt input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+#skipChips .opt input:checked + span { background: var(--skip); color: var(--on-color); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.opt input:checked + span::before { content: "\2713\00a0"; font-weight: 800; }
+.opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.restbtn.proc[aria-pressed="true"] { background: var(--proc); }
+.dot.proc { background: var(--proc); }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-soft); min-width: 0; }
+.f input, .f textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 500; color: var(--ink); width: 100%; min-width: 0; }
+.f textarea { resize: vertical; min-height: 64px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.meal { gap: 6px; }
+.mname { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.mealrow { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 8px; }
+.mealrow.tri { grid-template-columns: minmax(0, 1fr) 92px auto; align-items: center; }
+.miss { appearance: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 10px; cursor: pointer; font-weight: 600; font-size: 13px; min-height: 38px; white-space: nowrap; }
+.miss[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip.binge[aria-pressed="true"] { background: var(--binge); border-color: var(--binge); color: #fff; }
+.extras { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; }
+.xrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xlab { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); width: 72px; flex: none; }
+.chip.med[aria-pressed="true"] { background: var(--med); border-color: var(--med); color: var(--on-color); }
+.chip .ct { font-variant-numeric: tabular-nums; margin-left: 4px; }
+.chip.caf.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cafsum { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.cafsum button { appearance: none; border: 0; background: none; padding: 4px 6px; font: inherit; font-weight: 700; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+.fact { font-size: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pace { font-size: 14px; color: var(--ink-soft); min-height: 20px; font-variant-numeric: tabular-nums; }
+.sheetfoot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.linkbtn { appearance: none; border: 0; background: none; cursor: pointer; font-weight: 700; color: var(--ink-soft); padding: 10px 4px; min-height: 44px; }
+.linkbtn.confirm { color: var(--gym); }
+
+/* celebration: a giant muscle that bursts into pieces */
+.boom { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+.boom .big { font-size: min(46vw, 260px); line-height: 1; animation: boomIn 1.1s cubic-bezier(.2,1.6,.4,1) forwards; }
+.boom .msg { position: absolute; top: calc(50% + min(26vw, 150px)); left: 0; right: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 6vw, 34px); color: var(--ink); text-shadow: 0 2px 0 var(--bg); animation: msgIn 2.4s ease forwards; }
+.boom .bit { position: absolute; left: 50%; top: 50%; font-size: 34px; animation: fly 1.3s ease-out 0.85s forwards; opacity: 0; }
+@keyframes boomIn { 0% { transform: scale(0.1) rotate(-20deg); opacity: 0; } 55% { transform: scale(1.15) rotate(6deg); opacity: 1; } 75% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes fly { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot)); opacity: 0; } }
+@keyframes msgIn { 0% { opacity: 0; transform: translateY(10px); } 20%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .boom .big, .boom .bit, .boom .msg { animation-duration: 0.01s; } .boom .bit { display: none; } }
+
+.connectform { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
+.connectform input { flex: 1 1 220px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); font-size: 16px; }
+
+/* toast */
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 40; max-width: calc(100% - 32px); text-align: center; }
+
+/* compact stats: one slim row of small cards */
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 8px 12px; border-radius: 12px; gap: 0; }
+.stat .big { font-size: 22px; }
+.stat .big small { font-size: 12.5px; }
+.stat .lab { font-size: 12px; gap: 6px; }
+.stat .gtypes { font-size: 12px; }
+
+/* week: seven columns, given more width and height so everything logged fits */
+.wrap { max-width: 1320px; }
+.week { gap: 8px; }
+.day { min-height: 260px; justify-content: flex-start; padding: 12px; }
+.tags { flex-direction: column; align-items: stretch; gap: 5px; }
+.tag { font-size: 12.5px; border-radius: 10px; padding: 4px 8px; line-height: 1.3; }
+
+@media (max-width: 760px) {
+  .week { grid-template-columns: 1fr; }
+  .day { flex-direction: row; align-items: center; min-height: 0; justify-content: flex-start; gap: 14px; }
+  .dhead { flex: none; min-width: 62px; }
+  .dnum { font-size: 30px; }
+  .tags { flex-direction: row; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .day, .tog, .chip { transition: transform 0.12s ease; }
+  .day:active, .tog:active { transform: scale(0.98); }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Tally Week</h1>
+      <button class="sync" id="sync" type="button" data-state="connecting">Connecting…</button>
+    </div>
+    <nav class="nav" aria-label="Week">
+      <button class="round" id="prev" type="button" aria-label="Previous week">‹</button>
+      <div class="range"><span id="range"></span><small id="rangeYear"></small></div>
+      <button class="round" id="next" type="button" aria-label="Next week">›</button>
+      <button class="pill" id="today" type="button">This week</button>
+    </nav>
+  </header>
+
+  <section class="stats" id="stats" aria-label="This week at a glance"></section>
+
+  <div class="notice" id="connect" hidden>
+    <p><strong>Sync this device.</strong> Paste your GitHub token once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer. Until then it saves on this device only.</p>
+    <form id="connectForm" class="connectform">
+      <input id="ghOwner" type="text" autocomplete="off" autocapitalize="off" placeholder="GitHub username" aria-label="GitHub username" hidden>
+      <input id="ghToken" type="password" autocomplete="off" autocapitalize="off" placeholder="github_pat_…" aria-label="GitHub token">
+      <button class="pill solid" type="submit">Connect</button>
+      <button class="pill" type="button" id="disconnect" hidden>Disconnect this device</button>
+    </form>
+  </div>
+  <div class="notice" id="empty" hidden>
+    <p><strong>Nothing logged yet.</strong> Tap any day to add gym, a class, a run or food. The day fills with colour as you go, and the year strip below turns into your pattern.</p>
+    <button class="pill solid" type="button" id="loadSample">Fill with a sample week</button>
+  </div>
+  <div class="notice" id="sampleBar" hidden>
+    <p><strong>Sample entries are showing.</strong> They are not your data. Tap a sample day and change it to make it yours, or clear them all.</p>
+    <button class="pill" type="button" id="clearSample">Clear samples</button>
+  </div>
+
+  <section aria-label="Days of the week">
+    <div class="week" id="week"></div>
+  </section>
+
+  <section>
+    <div class="sectionhead">
+      <h2>Year at a glance</h2>
+      <div class="seg" id="yearView" role="group" aria-label="Year view">
+        <button class="chip" type="button" data-yv="strip" aria-pressed="false">Strip</button>
+        <button class="chip" type="button" data-yv="compact" aria-pressed="true">Months</button>
+        <button class="chip" type="button" data-yv="detail" aria-pressed="false">Months + dates</button>
+      </div>
+    </div>
+    <div class="yearbox">
+      <div class="ywd" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+      <div class="yscroll" id="yscroll">
+        <div class="ymonths" id="ymonths"></div>
+        <div class="ygrid" id="ygrid"></div>
+      </div>
+    </div>
+    <div class="months" id="months"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:var(--gym)"></i>Gym</span>
+      <span><i class="sw" style="background:var(--cls)"></i>Class</span>
+      <span><i class="sw" style="background:var(--run)"></i>Run</span>
+      <span><i class="sw" style="background:var(--food)"></i>Food (a thin strip along the bottom when combined)</span>
+      <span><i class="sw" style="background:var(--binge)"></i>Binge (replaces the food strip)</span>
+      <span><i class="sw" style="background:var(--rest)"></i>Rest</span>
+      <span><i class="sw" style="background:var(--skip)"></i>Didn't exercise</span>
+      <span><i class="sw" style="background:var(--proc)"></i>Procrastinated</span>
+      <span><i class="sw" style="background:linear-gradient(135deg,var(--gym) 0 50%,var(--run) 50% 100%)"></i>Split colour means more than one thing that day</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sectionhead">
+      <h2>Patterns</h2>
+      <p>Training day = gym, a class or a run.</p>
+    </div>
+    <div class="cards" id="patterns"></div>
+  </section>
+
+  <section>
+    <div class="sectionhead"><h2>Backup</h2></div>
+    <div class="backup">
+      <p id="backupNote">Your log saves as you tap. A backup file is a second copy you keep yourself.</p>
+      <button class="pill" type="button" id="exportBtn">Export backup</button>
+      <button class="pill" type="button" id="importBtn">Import backup</button>
+      <input class="fileinput" type="file" id="importFile" accept=".json,application/json" aria-label="Choose a backup file">
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="scrim" data-close></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheethead">
+      <div>
+        <h2 id="sheetTitle"></h2>
+        <p id="sheetSub"></p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Close">×</button>
+    </div>
+
+    <div class="toggles">
+      <button class="tog gym" id="tGym" type="button" aria-pressed="false"><span class="tname">🏋️ Gym</span><span class="tstate">Add</span></button>
+      <button class="tog cls" id="tCls" type="button" aria-pressed="false"><span class="tname">🧘 Class</span><span class="tstate">Add</span></button>
+      <button class="tog run" id="tRun" type="button" aria-pressed="false"><span class="tname">🏃 Run</span><span class="tstate">Add</span></button>
+      <button class="tog food" id="tFood" type="button" aria-pressed="false"><span class="tname">🍽️ Food</span><span class="tstate">Add</span></button>
+    </div>
+    <div class="restrow">
+      <button class="restbtn" id="tRest" type="button" aria-pressed="false">😴 Rest day</button>
+      <button class="restbtn skip" id="tSkip" type="button" aria-pressed="false">🫠 Didn't exercise</button>
+      <button class="restbtn proc" id="tProc" type="button" aria-pressed="false">🐌 Procrastinated</button>
+    </div>
+
+    <div class="extras">
+      <div class="xrow" role="group" aria-label="Medication taken">
+        <span class="xlab">Meds</span>
+        <button class="chip med" type="button" data-med="ma" aria-pressed="false">💊 Med A</button>
+        <button class="chip med" type="button" data-med="mb" aria-pressed="false">💊 Med B</button>
+      </div>
+      <div class="xrow" id="cafRow" role="group" aria-label="Caffeine, tap once per drink">
+        <span class="xlab">Caffeine</span>
+      </div>
+      <p class="cafsum" id="cafSum" aria-live="polite"></p>
+    </div>
+
+    <div class="panel" id="pSkip" hidden>
+      <h3><i class="dot skip"></i>What got in the way</h3>
+      <div class="chips" id="skipChips" role="group" aria-label="Reasons"></div>
+      <label class="f" for="skipNote">Reason, in your own words
+        <input id="skipNote" type="text" placeholder="Slept badly, long day at work, couldn't get going…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="panel" id="pGym" hidden>
+      <h3><i class="dot gym"></i>Which workout</h3>
+      <div class="chips" id="gymChips" role="group" aria-label="Workout type"></div>
+      <label class="f" for="gymNote">What you did
+        <input id="gymNote" type="text" placeholder="Bench, shoulder press, dips…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="panel" id="pCls" hidden>
+      <h3><i class="dot cls"></i>Class</h3>
+      <div class="chips" id="clsChips" role="group" aria-label="Class type"></div>
+      <div class="two">
+        <label class="f" for="clsName">Class name
+          <input id="clsName" type="text" placeholder="Spin, HIIT, yoga…" autocomplete="off">
+        </label>
+        <label class="f" for="clsTime">Time
+          <input id="clsTime" type="time">
+        </label>
+      </div>
+      <label class="f" for="clsNote">Notes
+        <input id="clsNote" type="text" placeholder="Instructor, how hard it was…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="panel" id="pRun" hidden>
+      <h3><i class="dot run"></i>Run</h3>
+      <div class="two">
+        <label class="f" for="runKm">Distance (km)
+          <input id="runKm" type="number" inputmode="decimal" min="0" step="0.1" placeholder="5">
+        </label>
+        <label class="f" for="runMin">Time (minutes)
+          <input id="runMin" type="number" inputmode="decimal" min="0" step="1" placeholder="30">
+        </label>
+      </div>
+      <p class="pace" id="pace" aria-live="polite"></p>
+      <label class="f" for="runNote">How it felt
+        <input id="runNote" type="text" placeholder="Easy, tempo, hills…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="panel" id="pFood" hidden>
+      <h3><i class="dot food"></i>Food</h3>
+      <div class="f meal"><span class="mname">Breakfast</span>
+        <div class="mealrow tri">
+          <input id="mealB" type="text" placeholder="Eggs on toast, coffee…" autocomplete="off" aria-label="Breakfast">
+          <input id="mealBg" type="number" inputmode="numeric" min="0" step="1" placeholder="Prot. g" aria-label="Breakfast protein estimate in grams">
+          <button class="miss" type="button" data-miss="b" aria-pressed="false" aria-label="Missed breakfast">Missed</button>
+        </div>
+      </div>
+      <div class="f meal"><span class="mname">Lunch</span>
+        <div class="mealrow tri">
+          <input id="mealL" type="text" placeholder="Chicken rice bowl…" autocomplete="off" aria-label="Lunch">
+          <input id="mealLg" type="number" inputmode="numeric" min="0" step="1" placeholder="Prot. g" aria-label="Lunch protein estimate in grams">
+          <button class="miss" type="button" data-miss="l" aria-pressed="false" aria-label="Missed lunch">Missed</button>
+        </div>
+      </div>
+      <div class="f meal"><span class="mname">Dinner</span>
+        <div class="mealrow tri">
+          <input id="mealD" type="text" placeholder="Steak, veg, potatoes…" autocomplete="off" aria-label="Dinner">
+          <input id="mealDg" type="number" inputmode="numeric" min="0" step="1" placeholder="Prot. g" aria-label="Dinner protein estimate in grams">
+          <button class="miss" type="button" data-miss="d" aria-pressed="false" aria-label="Missed dinner">Missed</button>
+        </div>
+      </div>
+      <p class="pace" id="protTotal" aria-live="polite"></p>
+      <label class="f" for="foodWhat">Snacks and other
+        <textarea id="foodWhat" rows="2" placeholder="Protein shake, fruit, anything else…"></textarea>
+      </label>
+      <div class="chips"><button class="chip" id="proteinBtn" type="button" aria-pressed="false">Protein goal hit (120 g)</button>
+        <button class="chip binge" id="bingeBtn" type="button" aria-pressed="false">🍫 Binge</button></div>
+      <label class="f" for="bingeNote" id="bingeWrap" hidden>What happened
+        <input id="bingeNote" type="text" placeholder="Chips, chocolate, a drink. Wiped out after work…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="sheetfoot">
+      <button class="linkbtn" id="clearDay" type="button">Clear this day</button>
+      <button class="pill solid" id="doneBtn" type="button" data-close>Done</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var keyOf = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parseKey = function (k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var addDays = function (d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); };
+  var mondayOf = function (d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
+  var monthOf = function (k) { return k.slice(0, 7); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var has = function (e) { return !!(e && (e.gym || e.cls || e.run || e.food || e.rest || e.skip || hasMeds(e) || cafMg(e))); };
+  var isTrain = function (e) { return !!(e && (e.gym || e.cls || e.run)); };
+
+  /* rough averages per drink, in mg */
+  var CAF = [['tea', '🍵 Green tea', 30], ['latte', '🥛 Latte', 130], ['v60', '☕ V60 filter', 130], ['esp', '⚡ Espresso shot', 65]];
+  var MEDS = [['ma', 'Med A'], ['mb', 'Med B']];
+  function hasMeds(e) { return !!(e && e.meds && (e.meds.ma || e.meds.mb)); }
+  function cafMg(e) { var c = e && e.caf, n = 0; if (c) CAF.forEach(function (x) { n += (Number(c[x[0]]) || 0) * x[2]; }); return n; }
+  function missed(e) { var m = e && e.food && e.food.meals, out = []; if (m) [['b', 'breakfast'], ['l', 'lunch'], ['d', 'dinner']].forEach(function (x) { if (m[x[0]] && m[x[0]].skip) out.push(x[1]); }); return out; }
+  function binged(e) { return !!(e && e.food && e.food.binge); }
+  var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var DOW_PLURAL = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+  var CLASSES = ['Yoga', 'Mat Pilates'];
+  var TYPES = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full body', 'Pilates', 'Other'];
+  var REASONS = ['Tired', 'Bad sleep', 'Busy', 'Low mood', 'Stressed', 'Unmotivated', 'Sick or sore', 'Travelling', 'Social plans', 'Got distracted', 'Lost track of time', 'Couldn\'t start'];
+  var fmtLong = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  var fmtShort = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short' });
+  var fmtMonth = new Intl.DateTimeFormat('en-AU', { month: 'short' });
+
+  /* ---------- state ---------- */
+  var LS_KEY = 'tallyweek.v1';
+  var days = {};
+  var weekStart = mondayOf(new Date());
+  var openKey = null, lastFocus = null, lastKey = null, lastSel = null;
+  var dirty = new Set();
+  var flushTimer = null;
+  /* quick-log links from the Home Screen widget: #log-gym, #log-class, #log-run, #log-food, #log-today.
+     A day logged before sync finishes still wins, because only changed days are sent. */
+  var ready = false, pendingLog = null;
+  function readHash() { var m = /^#log-(gym|class|run|food|today)$/.exec(location.hash || ''); return m ? m[1] : null; }
+  function markReady() { ready = true; applyPending(); }
+  function applyPending() {
+    if (!pendingLog || !ready) return;
+    var kind = pendingLog; pendingLog = null;
+    var k = keyOf(new Date());
+    weekStart = mondayOf(new Date());
+    render();
+    if (!$('#overlay').hidden) closeDay();
+    openDay(k);
+    var e = days[k] || {};
+    var btn = { gym: '#tGym', 'class': '#tCls', run: '#tRun', food: '#tFood' }[kind];
+    var field = { gym: 'gym', 'class': 'cls', run: 'run', food: 'food' }[kind];
+    if (btn && !e[field]) $(btn).click();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
+  }
+  var localAtStart = loadLocal();
+  days = JSON.parse(JSON.stringify(localAtStart));
+
+  function loadLocal() { try { var t = localStorage.getItem(LS_KEY); return t ? (JSON.parse(t) || {}) : {}; } catch (e) { return {}; } }
+  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(days)); } catch (e) {} }
+
+  /* ---------- save status ---------- */
+  var SYNC_TEXT = {
+    connecting: 'Syncing…',
+    local: 'Saved on this device · Sync',
+    account: 'Synced',
+    saving: 'Saving…',
+    offline: 'Offline, saved on this device',
+    auth: 'Token not working · Reconnect',
+    error: 'GitHub unreachable, saved on this device'
+  };
+  function setSync(state) {
+    var el = $('#sync');
+    el.dataset.state = state;
+    el.textContent = SYNC_TEXT[state] || '';
+  }
+
+  /* ---------- sync: one data.json in your private GitHub repository ----------
+     Every change is kept on this device first. Changed days are listed in `dirty` (kept across launches),
+     and each sync reads the latest data.json, lays only those changed days over it, and writes it back. */
+  var GH_KEY = 'tallyweek.github', DIRTY_KEY = 'tallyweek.dirty';
+  var gh = loadGh(), remoteSha = null, editCount = 0, lastEdit = {};
+  loadDirty().forEach(function (k) { dirty.add(k); });
+  function loadGh() { try { var g = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); return g && g.token && g.owner ? g : null; } catch (e) { return null; } }
+  function loadDirty() { try { var d = JSON.parse(localStorage.getItem(DIRTY_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+  function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify(Array.from(dirty))); } catch (e) {} }
+  function defaultOwner() { var h = location.hostname; return /\.github\.io$/i.test(h) ? h.split('.')[0] : ''; }
+  function api(g, path, opts) {
+    opts = opts || {};
+    return fetch('https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + encodeURIComponent(g.repo) + path, {
+      method: opts.method || 'GET', cache: 'no-store', body: opts.body,
+      headers: { 'Authorization': 'Bearer ' + g.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+    });
+  }
+  function fromB64(b) { var bin = atob(String(b || '').replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+  function toB64(str) { var u = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); }
+  function sorted(o) { var out = {}; Object.keys(o).sort().forEach(function (k) { out[k] = o[k]; }); return out; }
+  function AuthError() {}
+  async function pull() {
+    var r = await api(gh, '/contents/data.json');
+    if (r.status === 401 || r.status === 403) throw new AuthError();
+    if (r.status === 404) { remoteSha = null; return {}; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json();
+    remoteSha = j.sha;
+    var text = j.content ? fromB64(j.content) : '';
+    if (!text && j.download_url) text = await (await api(gh, '/contents/data.json?ref=' + encodeURIComponent(j.sha))).text();
+    var body = text ? JSON.parse(text) : {};
+    return body && body.days && typeof body.days === 'object' ? body.days : {};
+  }
+  var syncing = false, wanted = false;
+  async function sync() {
+    if (!gh) { setSync('local'); return; }
+    if (syncing) { wanted = true; return; }
+    syncing = true;
+    try {
+      for (var tries = 0; tries < 4; tries++) {
+        wanted = false;
+        var next = JSON.parse(JSON.stringify(await pull()));
+        dirty.forEach(function (k) { if (days[k]) next[k] = days[k]; else delete next[k]; });
+        days = next; saveLocal(); scheduleRender();
+        if (!dirty.size) break;
+        setSync('saving');
+        var sent = Array.from(dirty), mark = editCount;
+        var payload = JSON.stringify({ app: 'tally-week', v: 1, saved: new Date().toISOString(), days: sorted(days) }, null, 1);
+        var r = await api(gh, '/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Log ' + sent.slice(-3).join(', '), content: toB64(payload), sha: remoteSha || undefined }) });
+        if (r.status === 409 || r.status === 422) continue;   // changed on another device meanwhile: read again and lay our days over it
+        if (r.status === 401 || r.status === 403) throw new AuthError();
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        remoteSha = (await r.json()).content.sha;
+        sent.forEach(function (k) { if (!(lastEdit[k] > mark)) dirty.delete(k); });
+        saveDirty();
+        if (!dirty.size && !wanted) break;
+      }
+      setSync(dirty.size ? 'saving' : 'account');
+      if (dirty.size) later(2000);
+    } catch (e) {
+      if (e instanceof AuthError) { setSync('auth'); showConnect(true); }
+      else setSync(navigator.onLine === false ? 'offline' : 'error');
+    } finally {
+      syncing = false;
+      if (wanted) later(300);
+    }
+  }
+  function later(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(sync, ms); }
+
+  /* ---------- writes ---------- */
+  function touch(key) {
+    dirty.add(key); lastEdit[key] = ++editCount; saveDirty();
+    saveLocal(); scheduleRender();
+    if (gh) { setSync('saving'); later(700); } else setSync('local');
+  }
+  function touchAllMonths(extraKeys) {
+    Object.keys(days).concat(extraKeys || []).forEach(function (k) { dirty.add(k); lastEdit[k] = ++editCount; });
+    saveDirty(); saveLocal(); scheduleRender();
+    if (gh) { setSync('saving'); later(300); } else setSync('local');
+  }
+
+  /* ---------- connect this device ---------- */
+  function showConnect(open) {
+    $('#connect').hidden = !open;
+    $('#ghOwner').hidden = !!defaultOwner();
+    $('#disconnect').hidden = !gh;
+    if (gh && !defaultOwner()) $('#ghOwner').value = gh.owner;
+  }
+  $('#connectForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var token = $('#ghToken').value.trim(), owner = defaultOwner() || $('#ghOwner').value.trim();
+    if (!token || !owner) { toast(owner ? 'Paste your token first' : 'Add your GitHub username'); return; }
+    var g = { token: token, owner: owner, repo: 'tally-week-data' };
+    try {
+      var r = await api(g, '');
+      if (!r.ok) { toast(r.status === 404 || r.status === 401 ? "That token can't open " + owner + '/tally-week-data' : 'GitHub said ' + r.status); return; }
+    } catch (e) { toast('Could not reach GitHub'); return; }
+    gh = g;
+    try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+    $('#ghToken').value = '';
+    showConnect(false);
+    toast('Connected. Syncing your log');
+    sync();
+  });
+  $('#disconnect').addEventListener('click', function () {
+    gh = null;
+    try { localStorage.removeItem(GH_KEY); } catch (e) {}
+    showConnect(true); setSync('local');
+  });
+  $('#sync').addEventListener('click', function () {
+    if (!gh || $('#sync').dataset.state === 'auth') { showConnect($('#connect').hidden); return; }
+    setSync('connecting'); sync();
+  });
+
+  function initStore() {
+    markReady();
+    if (!gh) { setSync('local'); showConnect(true); }
+    else { setSync('connecting'); sync(); }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); });
+    window.addEventListener('online', function () { sync(); });
+    setInterval(function () { if (document.visibilityState === 'visible') sync(); }, 60000);
+  }
+
+  /* ---------- colour logic ---------- */
+  function fillFor(e, inWeek) {
+    var c = [];
+    if (e.gym) c.push('var(--gym)');
+    if (e.cls) c.push('var(--cls)');
+    if (e.run) c.push('var(--run)');
+    if (e.rest) c.push('var(--rest)');
+    if (e.skip) c.push(e.skip.proc ? 'var(--proc)' : 'var(--skip)');
+    var strip = binged(e) ? 'var(--binge)' : 'var(--food)';
+    if (!c.length) return e.food ? (binged(e) ? 'linear-gradient(to top, var(--binge) 0 30%, var(--food) 30% 100%)' : 'var(--food)') : null;
+    var main;
+    if (c.length === 1) main = c[0];
+    else {
+      var step = 100 / c.length;
+      main = 'linear-gradient(135deg,' + c.map(function (col2, i) { return col2 + ' ' + (i * step) + '% ' + ((i + 1) * step) + '%'; }).join(',') + ')';
+    }
+    /* food is a thin strip along the bottom when something else is logged, so it never takes half the tile */
+    if (e.food && !inWeek) return 'linear-gradient(to top, ' + strip + ' 0 min(16%, 10px), transparent min(16%, 10px) 100%), ' + main;
+    return main;
+  }
+  function fmtKm(km) { return (km % 1 === 0 ? String(km) : km.toFixed(1)) + ' km'; }
+  var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
+  var GOAL = 120;
+  function goalHit(e) { return !!(e && e.food && (e.food.protein || protTotal(e) >= GOAL)); }
+  function protTotal(e) {
+    var m = e && e.food && e.food.meals, n = 0;
+    if (m) MEALS.forEach(function (x) { if (m[x[0]]) n += Number(m[x[0]].g) || 0; });
+    return Math.round(n);
+  }
+  function short(t) { t = String(t).trim(); return t.length > 36 ? t.slice(0, 35).trim() + '…' : t; }
+  function tagsFor(e, inWeek) {
+    var t = [];
+    if (e.gym) t.push('Gym · ' + (gymTypes(e).join(' + ') || 'pick a type') + (e.gym.note ? ' · ' + short(e.gym.note) : ''));
+    if (e.cls) t.push((e.cls.name ? '🧘 ' + e.cls.name : 'Class') + (e.cls.time ? ' · ' + e.cls.time : ''));
+    if (e.run) t.push('Run' + (e.run.km ? ' · ' + fmtKm(e.run.km) : ''));
+    if (e.food) { var pg = protTotal(e); var ms = missed(e); t.push('Ate' + (pg && !inWeek ? ' · ~' + pg + ' g protein' : '') + (goalHit(e) && !inWeek ? ' · goal hit' : '') + (ms.length ? ' · missed ' + ms.join(', ') : '')); if (binged(e)) t.push('Binge' + (e.food.binge.note ? ' · ' + short(e.food.binge.note) : '')); }
+    if (e.rest && !e.gym && !e.cls && !e.run) t.push('Rest');
+    if (e.skip && !e.gym && !e.cls && !e.run) t.push((e.skip.proc ? 'Procrastinated' : "Didn't exercise") + (e.skip.tags && e.skip.tags.length ? ' · ' + e.skip.tags.join(', ') : '') + (e.skip.note ? ' · ' + short(e.skip.note) : ''));
+    var xs = [];
+    if (hasMeds(e)) xs.push(MEDS.filter(function (m) { return e.meds[m[0]]; }).map(function (m) { return m[1]; }).join(' + '));
+    var mg = cafMg(e); if (mg) xs.push('~' + mg + ' mg caffeine');
+    if (xs.length) t.push(xs.join(' · '));
+    return t;
+  }
+  function paceOf(km, min) {
+    if (!(km > 0) || !(min > 0)) return '';
+    var secs = Math.round(min * 60 / km);
+    return Math.floor(secs / 60) + ':' + pad(secs % 60) + ' /km';
+  }
+  function streakNow() {
+    var d = new Date(); d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (!has(days[keyOf(d)])) d = addDays(d, -1);
+    var n = 0;
+    while (has(days[keyOf(d)])) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  /* ---------- render ---------- */
+  var rafId = 0;
+  function scheduleRender() { if (rafId) return; rafId = requestAnimationFrame(function () { rafId = 0; render(); }); }
+  function render() {
+    renderHeader(); renderStats(); renderNotices(); renderWeek(); renderYear(); renderPatterns();
+  }
+  function renderHeader() {
+    var end = addDays(weekStart, 6);
+    var a = fmtShort.format(weekStart), b = fmtShort.format(end);
+    var sameMonth = weekStart.getMonth() === end.getMonth();
+    $('#range').textContent = sameMonth ? weekStart.getDate() + ' – ' + b : a + ' – ' + b;
+    $('#rangeYear').textContent = weekStart.getFullYear() === end.getFullYear() ? String(end.getFullYear()) : weekStart.getFullYear() + ' / ' + end.getFullYear();
+  }
+  function renderNotices() {
+    var any = Object.keys(days).length > 0;
+    var sample = Object.keys(days).some(function (k) { return days[k] && days[k].ex; });
+    $('#empty').hidden = any || !$('#connect').hidden;
+    $('#sampleBar').hidden = !sample;
+  }
+  function renderStats() {
+    var gym = 0, cls = 0, run = 0, km = 0, food = 0, prot = 0, gtypes = {};
+    for (var i = 0; i < 7; i++) {
+      var e = days[keyOf(addDays(weekStart, i))] || {};
+      if (e.gym) { gym++; gymTypes(e).forEach(function (t) { gtypes[t] = (gtypes[t] || 0) + 1; }); }
+      if (e.cls) cls++;
+      if (e.run) { run++; km += Number(e.run.km) || 0; }
+      if (e.food) { food++; if (goalHit(e)) prot++; }
+    }
+    var st = streakNow();
+    var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
+    var gymLine = gk.length ? '<span class="gtypes">' + gk.map(function (t) { return esc(t) + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ') + '</span>' : '';
+    var html = '';
+    html += '<div class="stat"><span class="lab"><i class="dot gym"></i>Gym sessions</span><span class="big">' + gym + (gym >= 4 ? ' 💪' : '') + (cls ? '<small>+ ' + cls + (cls === 1 ? ' class' : ' classes') + '</small>' : '') + '</span>' + gymLine + '</div>';
+    html += '<div class="stat"><span class="lab"><i class="dot run"></i>Runs</span><span class="big">' + run + (km ? '<small>' + esc(fmtKm(Math.round(km * 10) / 10)) + '</small>' : '') + '</span></div>';
+    html += '<div class="stat"><span class="lab"><i class="dot food"></i>Protein goal</span><span class="big">' + prot + '<small>of ' + food + ' food days</small></span></div>';
+    html += '<div class="stat"><span class="lab"><i class="dot"></i>Days logged in a row</span><span class="big">' + st + (st >= 4 ? ' 🔥' : '') + '</span></div>';
+    $('#stats').innerHTML = html;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function renderWeek() {
+    var root = $('#week');
+    root.textContent = '';
+    var todayKey = keyOf(new Date());
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(weekStart, i), k = keyOf(d), e = days[k] || {};
+      var b = el('button', 'day');
+      b.type = 'button';
+      b.dataset.key = k;
+      var fill = fillFor(e, true);
+      if (fill) { b.classList.add('filled'); b.style.background = fill; }
+      if (k === todayKey) b.classList.add('today');
+      if (k > todayKey) b.classList.add('future');
+      var tags = tagsFor(e, true);
+      b.setAttribute('aria-label', fmtLong.format(d) + ': ' + (tags.length ? tagsFor(e).join(', ') : 'nothing logged'));
+      var head = el('span', 'dhead');
+      var dow = el('span', 'dow', DOW[i]);
+      if (k === todayKey) dow.appendChild(el('span', 'todaytag', 'TODAY'));
+      head.appendChild(dow);
+      var drow = el('span', 'drow');
+      drow.appendChild(el('span', 'dnum', String(d.getDate())));
+      var pg = protTotal(e);
+      if (e.food && (pg || goalHit(e))) {
+        var pb = el('span', 'prot' + (goalHit(e) ? ' hit' : ''), '🥩 ' + (pg ? pg + ' g' : 'goal') + (goalHit(e) ? ' ✓' : ''));
+        drow.appendChild(pb);
+      }
+      head.appendChild(drow);
+      b.appendChild(head);
+      var box = el('span', 'tags');
+      if (tags.length) tags.forEach(function (t) { box.appendChild(el('span', 'tag', t)); });
+      else box.appendChild(el('span', 'plus', 'Tap to log'));
+      b.appendChild(box);
+      root.appendChild(b);
+    }
+  }
+  var yearView = 'compact';
+  try { var yv = localStorage.getItem('tallyweek.yearview'); if (yv === 'strip' || yv === 'compact' || yv === 'detail') yearView = yv; } catch (e) {}
+  function renderYear() {
+    document.querySelectorAll('#yearView .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.yv === yearView ? 'true' : 'false'); });
+    var strip = yearView === 'strip';
+    $('#months').hidden = strip; $('.yearbox').hidden = !strip;
+    if (strip) { renderStrip(); return; }
+    renderMonths();
+  }
+  function renderStrip() {
+    var end = mondayOf(new Date());
+    var start = addDays(end, -52 * 7);
+    var todayKey = keyOf(new Date());
+    var grid = $('#ygrid'), months = $('#ymonths');
+    grid.textContent = ''; months.textContent = '';
+    var lastMonth = -1;
+    for (var w = 0; w < 53; w++) {
+      var mon = addDays(start, w * 7);
+      if (mon.getMonth() !== lastMonth && (w === 0 || mon.getDate() <= 7)) {
+        lastMonth = mon.getMonth();
+        var s = el('span', '', fmtMonth.format(mon));
+        s.style.gridColumn = (w + 1) + ' / span 3';
+        months.appendChild(s);
+      }
+      for (var r = 0; r < 7; r++) {
+        var d = addDays(start, w * 7 + r), k = keyOf(d), e = days[k];
+        var c = el('button', 'ycell sm');
+        c.type = 'button'; c.tabIndex = -1; c.dataset.key = k;
+        var tags = e ? tagsFor(e) : [];
+        c.setAttribute('aria-label', fmtLong.format(d) + (tags.length ? ': ' + tags.join(', ') : ''));
+        c.title = fmtShort.format(d) + (tags.length ? ' · ' + tags.join(', ') : '');
+        var f = e ? fillFor(e) : null;
+        if (f) c.style.background = f;
+        if (k === todayKey) c.classList.add('today');
+        if (k > todayKey) c.classList.add('future');
+        grid.appendChild(c);
+      }
+    }
+    if (!renderYear.scrolled) { renderYear.scrolled = true; var sc = $('#yscroll'); sc.scrollLeft = sc.scrollWidth; }
+  }
+  function renderMonths() {
+    var now = new Date(), todayKey = keyOf(now);
+    var root = $('#months');
+    root.className = 'months' + (yearView === 'compact' ? ' compact' : '');
+    root.textContent = '';
+    var monthName = new Intl.DateTimeFormat('en-AU', { month: 'long', year: 'numeric' });
+    for (var m = 0; m < 12; m++) {
+      var first = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      var count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      var card = el('section', 'month' + (m === 0 ? ' current' : ''));
+      card.setAttribute('aria-label', monthName.format(first));
+      var logged = 0;
+      var grid = el('div', 'mgrid');
+      'MTWTFSS'.split('').forEach(function (ch) { var x = el('span', 'mdow', ch); x.setAttribute('aria-hidden', 'true'); grid.appendChild(x); });
+      var lead = (first.getDay() + 6) % 7;
+      for (var i = 0; i < lead; i++) grid.appendChild(el('span'));
+      for (var n = 1; n <= count; n++) {
+        var d = new Date(first.getFullYear(), first.getMonth(), n), k = keyOf(d), e = days[k];
+        var c = el('button', 'ycell', String(n));
+        c.type = 'button'; c.tabIndex = -1; c.dataset.key = k;
+        var tags = e ? tagsFor(e) : [];
+        c.setAttribute('aria-label', fmtLong.format(d) + (tags.length ? ': ' + tags.join(', ') : ''));
+        c.title = fmtShort.format(d) + (tags.length ? ' · ' + tags.join(', ') : '');
+        var f = e ? fillFor(e) : null;
+        if (f) { c.style.background = f; c.classList.add('filled'); logged++; }
+        if (k === todayKey) c.classList.add('today');
+        if (k > todayKey) c.classList.add('future');
+        grid.appendChild(c);
+      }
+      var head = el('div', 'mhead');
+      head.appendChild(el('h3', '', monthName.format(first)));
+      head.appendChild(el('span', '', logged ? logged + (logged === 1 ? ' day logged' : ' days logged') : ''));
+      card.appendChild(head); card.appendChild(grid);
+      root.appendChild(card);
+    }
+  }
+  function bars(items, cls) {
+    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+    return '<div class="bars">' + items.map(function (it) {
+      var h = it.value ? Math.max(6, Math.round(it.value / max * 100)) : 4;
+      return '<div class="barcol' + (it.hl ? ' hl' : '') + '" title="' + esc(it.title) + '"><span class="barval">' + it.value + '</span><span class="bar ' + (it.value ? cls : '') + '" style="height:' + h + 'px"></span><span class="barlab">' + esc(it.label) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  var skipRange = 90;
+  var STOP = {};
+  'about after again also because been before being cant could couldnt didnt dont feel feeling felt from have into just like more much really should some than that them then they this very want wasnt were what when where which will with would yesterday today'.split(' ').forEach(function (w) { STOP[w] = 1; });
+  function skipCard() {
+    var now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var todayKey = keyOf(now);
+    var cutoff = skipRange ? keyOf(addDays(now, -(skipRange - 1))) : '';
+    var logged = 0, total = 0, procN = 0, tagCount = {}, dow = [0, 0, 0, 0, 0, 0, 0], notes = [], words = {};
+    Object.keys(days).forEach(function (k) {
+      if ((cutoff && k < cutoff) || k > todayKey) return;
+      var e = days[k]; if (!has(e)) return;
+      logged++;
+      if (!e.skip) return;
+      total++;
+      if (e.skip.proc) procN++;
+      dow[(parseKey(k).getDay() + 6) % 7]++;
+      var tags = Array.isArray(e.skip.tags) ? e.skip.tags : [], note = typeof e.skip.note === 'string' ? e.skip.note.trim() : '';
+      tags.forEach(function (t) { tagCount[t] = (tagCount[t] || 0) + 1; });
+      if (note) {
+        notes.push({ k: k, tags: tags, note: note });
+        note.toLowerCase().replace(/[^a-z\s']/g, ' ').split(/\s+/).forEach(function (w) {
+          w = w.replace(/'/g, '');
+          if (w.length < 4 || STOP[w]) return;
+          words[w] = (words[w] || 0) + 1;
+        });
+      }
+    });
+    var segs = [[30, '30 days'], [90, '90 days'], [0, 'All time']].map(function (r) {
+      return '<button class="chip" type="button" data-range="' + r[0] + '" aria-pressed="' + (skipRange === r[0] ? 'true' : 'false') + '">' + r[1] + '</button>';
+    }).join('');
+    var head = '<article class="card wide"><div class="cardhead"><h3>Why you didn&#39;t move</h3><div class="seg" role="group" aria-label="Time range">' + segs + '</div></div>';
+    if (!total) {
+      return head + '<p class="insight">No &quot;Didn&#39;t exercise&quot; days in this range. Mark one, tap what got in the way and add a line in your own words, and the pattern builds here.</p></article>';
+    }
+    var tagKeys = Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a] || a.localeCompare(b); });
+    var insight = total + ' of ' + logged + ' logged ' + (logged === 1 ? 'day was' : 'days were') + ' &quot;didn&#39;t exercise&quot;.' +
+      (procN ? ' ' + procN + ' of those ' + (procN === 1 ? 'was' : 'were') + ' procrastinated: you meant to and didn&#39;t get to it.' : '') +
+      (tagKeys.length ? ' Most common reason: ' + esc(tagKeys[0]) + ' (' + tagCount[tagKeys[0]] + ').' : '');
+    var maxT = tagKeys.length ? tagCount[tagKeys[0]] : 1;
+    var reasonRows = tagKeys.length ? '<div class="list">' + tagKeys.map(function (t) {
+      return '<div class="row rr"><span>' + esc(t) + '</span><span class="track"><span class="fill skipfill" style="display:block;width:' + Math.round(tagCount[t] / maxT * 100) + '%"></span></span><b class="num">' + tagCount[t] + '</b></div>';
+    }).join('') + '</div>' : '<p class="insight">No reasons tapped yet.</p>';
+    var topD = 0; dow.forEach(function (v, i) { if (v > dow[topD]) topD = i; });
+    var dowBars = bars(dow.map(function (v, i) { return { label: DOW[i], value: v, hl: i === topD, title: DOW_PLURAL[i] + ': ' + v + ' days you didn\'t exercise' }; }), 'skipbar');
+    notes.sort(function (a, b) { return a.k < b.k ? 1 : -1; });
+    var noteList = notes.length ? '<ul class="notes">' + notes.slice(0, 6).map(function (n) {
+      return '<li><span class="when">' + esc(fmtShort.format(parseKey(n.k))) + '</span>' + (n.tags.length ? '<span class="why">' + esc(n.tags.join(', ')) + '</span>' : '') + '<span>' + esc(n.note) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="insight">Nothing written yet.</p>';
+    var wordKeys = Object.keys(words).filter(function (w) { return words[w] >= 2; }).sort(function (a, b) { return words[b] - words[a] || a.localeCompare(b); }).slice(0, 6);
+    var wordLine = wordKeys.length ? '<p class="words">Words that keep coming up: ' + wordKeys.map(function (w) { return esc(w) + ' ×' + words[w]; }).join(', ') + '</p>' : '';
+    return head + '<p class="insight">' + insight + '</p><div class="skipgrid">' +
+      '<div class="skipcol"><span class="label">Reasons you picked</span>' + reasonRows + '</div>' +
+      '<div class="skipcol"><span class="label">Days you skip</span>' + dowBars + '</div>' +
+      '<div class="skipcol"><span class="label">In your words</span>' + noteList + wordLine + '</div></div></article>';
+  }
+  function bodyCard() {
+    var now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var foodDays = 0, miss = { breakfast: 0, lunch: 0, dinner: 0 }, binge = 0, bDow = [0, 0, 0, 0, 0, 0, 0];
+    var ma = 0, mb = 0, medDays = 0, cafDays = 0, cafSum = 0;
+    var bMissB = 0, bMed = 0, noMedDays = 0, bNoMed = 0, cafB = 0, cafBn = 0, cafO = 0, cafOn = 0, logged = 0;
+    for (var i = 0; i < 30; i++) {
+      var d = addDays(now, -i), e = days[keyOf(d)];
+      if (!has(e)) continue;
+      logged++;
+      var mg = cafMg(e), med = hasMeds(e), b = binged(e);
+      if (e.food) { foodDays++; missed(e).forEach(function (m) { miss[m]++; }); }
+      if (b) { binge++; bDow[(d.getDay() + 6) % 7]++; if (missed(e).indexOf('breakfast') >= 0) bMissB++; }
+      if (med) { medDays++; if (e.meds.ma) ma++; if (e.meds.mb) mb++; if (b) bMed++; } else { noMedDays++; if (b) bNoMed++; }
+      if (mg) { cafDays++; cafSum += mg; }
+      if (b) { if (mg) { cafB += mg; cafBn++; } } else if (mg) { cafO += mg; cafOn++; }
+    }
+    var head = '<article class="card wide"><h3>Food, meds and caffeine</h3>';
+    if (!logged) return head + '<p class="insight">Log meals, missed meals, binges, meds and coffee for a few days and this card starts linking them.</p></article>';
+    var topB = 0; bDow.forEach(function (v, i) { if (v > bDow[topB]) topB = i; });
+    var facts = [];
+    if (binge) {
+      facts.push(binge + (binge === 1 ? ' binge' : ' binges') + ' in the last 30 days' + (binge > 1 ? ', most often on ' + DOW_PLURAL[topB] : '') + '.');
+      if (bMissB) facts.push(binge === 1 ? 'It was on a day you missed breakfast.' : bMissB + ' of them were on days you missed breakfast.');
+      if (medDays >= 3 && noMedDays >= 3) facts.push('Binged on ' + bMed + ' of ' + medDays + ' days with meds logged, and ' + bNoMed + ' of ' + noMedDays + ' days without.');
+      if (cafBn && cafOn) facts.push('Caffeine on binge days averaged ~' + Math.round(cafB / cafBn) + ' mg, against ~' + Math.round(cafO / cafOn) + ' mg on other days.');
+    }
+    var rows = '<div class="list">' + [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']].map(function (m) {
+      return '<div class="row"><span>Missed ' + m[1].toLowerCase() + '</span><span class="track"><span class="fill skipfill" style="display:block;width:' + (foodDays ? Math.round(miss[m[0]] / foodDays * 100) : 0) + '%"></span></span><b class="num">' + miss[m[0]] + '</b></div>';
+    }).join('') + '</div>';
+    return head + '<p class="insight">Last 30 days. Missed meals are out of the ' + foodDays + (foodDays === 1 ? ' day' : ' days') + ' you logged food. Caffeine numbers are rough per-drink averages.</p>' +
+      '<div class="skipgrid">' +
+      '<div class="skipcol"><span class="label">Missed meals</span>' + rows + '</div>' +
+      '<div class="skipcol"><span class="label">Meds and caffeine</span>' +
+        '<div class="kv"><span>Med A</span><b>' + ma + (ma === 1 ? ' day' : ' days') + '</b></div>' +
+        '<div class="kv"><span>Med B</span><b>' + mb + (mb === 1 ? ' day' : ' days') + '</b></div>' +
+        '<div class="kv"><span>Caffeine, average</span><b>' + (cafDays ? '~' + Math.round(cafSum / cafDays) + ' mg a day' : 'none logged') + '</b></div>' +
+      '</div>' +
+      '<div class="skipcol"><span class="label">Binges</span>' + (facts.length ? facts.map(function (f) { return '<p class="fact">' + f + '</p>'; }).join('') : '<p class="insight">No binges logged in the last 30 days.</p>') + '</div>' +
+      '</div></article>';
+  }
+  function renderPatterns() {
+    var now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var thisMon = mondayOf(now);
+    var firstMon = addDays(thisMon, -11 * 7);
+
+    // weekday rhythm (12 weeks)
+    var byDow = [0, 0, 0, 0, 0, 0, 0], total = 0, weekly = [];
+    for (var w = 0; w < 12; w++) {
+      var cnt = 0;
+      for (var r = 0; r < 7; r++) {
+        var d = addDays(firstMon, w * 7 + r);
+        if (d > now) continue;
+        if (isTrain(days[keyOf(d)])) { byDow[r]++; cnt++; total++; }
+      }
+      weekly.push({ label: fmtShort.format(addDays(firstMon, w * 7)), value: cnt, hl: w === 11 });
+    }
+    var topIdx = 0;
+    byDow.forEach(function (v, i) { if (v > byDow[topIdx]) topIdx = i; });
+    var rhythmInsight = total ? 'You train most on ' + DOW_PLURAL[topIdx] + ': ' + byDow[topIdx] + ' of the last 12.' : 'Log a few sessions and your weekly rhythm shows up here.';
+    var rhythm = bars(byDow.map(function (v, i) { return { label: DOW[i], value: v, hl: total > 0 && i === topIdx, title: DOW_PLURAL[i] + ': ' + v + ' training days' }; }), 'on');
+
+    var best = 0; weekly.forEach(function (x) { if (x.value > best) best = x.value; });
+    var avg = Math.round(total / 12 * 10) / 10;
+    var consInsight = total ? 'Average ' + avg + ' training days a week. Best week: ' + best + '.' : 'Weekly totals will build up here.';
+    var cons = bars(weekly.map(function (x, i) { return { label: i === 0 || i === 4 || i === 8 || x.hl ? x.label : '', value: x.value, hl: x.hl, title: 'Week of ' + x.label + ': ' + x.value + ' training days' }; }), 'run');
+
+    // last 30 days
+    var types = {}, runs = 0, km = 0, foodDays = 0, protHit = 0, gymTotal = 0, clsTotal = 0, skipTotal = 0, procTotal = 0, protSum = 0, protN = 0;
+    for (var i = 0; i < 30; i++) {
+      var e = days[keyOf(addDays(now, -i))];
+      if (!e) continue;
+      if (e.gym) { gymTotal++; var gt = gymTypes(e); if (!gt.length) gt = ['Unspecified']; gt.forEach(function (t) { types[t] = (types[t] || 0) + 1; }); }
+      if (e.cls) clsTotal++;
+      if (e.skip) { if (e.skip.proc) procTotal++; else skipTotal++; }
+      if (e.run) { runs++; km += Number(e.run.km) || 0; }
+      if (e.food) { foodDays++; if (goalHit(e)) protHit++; var pt = protTotal(e); if (pt) { protSum += pt; protN++; } }
+    }
+    var typeKeys = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
+    var maxT = typeKeys.length ? types[typeKeys[0]] : 1;
+    var typeRows = typeKeys.length ? typeKeys.map(function (t) {
+      return '<div class="row"><span>' + esc(t) + '</span><span class="track"><span class="fill" style="display:block;width:' + Math.round(types[t] / maxT * 100) + '%"></span></span><b class="num">' + types[t] + '</b></div>';
+    }).join('') : '<p class="insight">Gym sessions will be split by workout type here.</p>';
+    var last30 = '<div class="list">' + typeRows + '</div>' +
+      '<div class="kv"><span>Gym sessions</span><b>' + gymTotal + '</b></div>' +
+      '<div class="kv"><span>Classes</span><b>' + clsTotal + '</b></div>' +
+      '<div class="kv"><span>Runs</span><b>' + runs + (km ? ' · ' + esc(fmtKm(Math.round(km * 10) / 10)) : '') + '</b></div>' +
+      '<div class="kv"><span>Didn\'t exercise</span><b>' + skipTotal + '</b></div>' +
+      '<div class="kv"><span>Procrastinated</span><b>' + procTotal + '</b></div>' +
+      '<div class="kv"><span>Protein goal hit</span><b>' + protHit + ' of ' + foodDays + ' food days</b></div>' +
+      (protN ? '<div class="kv"><span>Est. protein, average</span><b>~' + Math.round(protSum / protN) + ' g a day</b></div>' : '');
+
+    $('#patterns').innerHTML =
+      '<article class="card"><h3>Weekday rhythm</h3><p class="insight">' + esc(rhythmInsight) + '</p>' + rhythm + '</article>' +
+      '<article class="card"><h3>Training days per week</h3><p class="insight">' + esc(consInsight) + '</p>' + cons + '</article>' +
+      '<article class="card"><h3>Last 30 days</h3>' + last30 + '</article>' + bodyCard() + skipCard();
+  }
+
+  /* ---------- celebration ---------- */
+  function gymRun(k) {
+    /* consecutive gym days through this one, counting both directions so back-filling counts too */
+    var d = parseKey(k), n = 1, x;
+    for (x = addDays(d, -1); days[keyOf(x)] && days[keyOf(x)].gym; x = addDays(x, -1)) n++;
+    for (x = addDays(d, 1); days[keyOf(x)] && days[keyOf(x)].gym; x = addDays(x, 1)) n++;
+    return n;
+  }
+  function celebrate(n) {
+    var old = document.querySelector('.boom'); if (old) old.remove();
+    var b = el('div', 'boom'); b.setAttribute('aria-hidden', 'true');
+    b.appendChild(el('span', 'big', '💪'));
+    var bits = ['💪', '🔥', '✨', '💥', '🏋️', '⚡'];
+    for (var i = 0; i < 26; i++) {
+      var p = el('span', 'bit', bits[i % bits.length]);
+      var a = (i / 26) * Math.PI * 2, r = 160 + Math.random() * 260;
+      p.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px');
+      p.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px');
+      p.style.setProperty('--rot', Math.round(Math.random() * 720 - 360) + 'deg');
+      b.appendChild(p);
+    }
+    b.appendChild(el('span', 'msg', n + ' gym days in a row!'));
+    document.body.appendChild(b);
+    toast('💪 ' + n + ' gym days in a row');
+    setTimeout(function () { b.remove(); }, 2600);
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
+  /* ---------- editor ---------- */
+  function gymTypes(e) {
+    if (!e || !e.gym) return [];
+    if (Array.isArray(e.gym.types)) return e.gym.types.slice();
+    return e.gym.type ? String(e.gym.type).split(' + ') : [];
+  }
+  function entry(k) { if (!days[k]) days[k] = {}; return days[k]; }
+  function ensureSkip(e) {
+    if (!e.skip || typeof e.skip !== 'object') e.skip = { tags: [], note: '' };
+    if (!Array.isArray(e.skip.tags)) e.skip.tags = [];
+    if (typeof e.skip.note !== 'string') e.skip.note = '';
+    return e.skip;
+  }
+  function commit(k) {
+    var e = days[k];
+    if (e) { delete e.ex; if (!has(e)) delete days[k]; }
+    touch(k);
+  }
+  function optBox(text, attr, val) {
+    var l = document.createElement('label'); l.className = 'opt';
+    var i = document.createElement('input'); i.type = 'checkbox'; i.dataset[attr] = val;
+    var sp = document.createElement('span'); sp.textContent = text;
+    l.appendChild(i); l.appendChild(sp);
+    return l;
+  }
+  function buildChips() {
+    var box = $('#gymChips');
+    TYPES.forEach(function (t) { box.appendChild(optBox(t, 'type', t)); });
+    CLASSES.forEach(function (t) {
+      var b = el('button', 'chip', t);
+      b.type = 'button'; b.dataset.cls = t; b.setAttribute('aria-pressed', 'false');
+      $('#clsChips').appendChild(b);
+    });
+    CAF.forEach(function (x) {
+      var b = el('button', 'chip caf', x[1]);
+      b.type = 'button'; b.dataset.caf = x[0]; b.dataset.name = x[1];
+      b.title = 'About ' + x[2] + ' mg';
+      b.appendChild(el('span', 'ct', ''));
+      $('#cafRow').appendChild(b);
+    });
+    var sb = $('#skipChips');
+    REASONS.forEach(function (t) { sb.appendChild(optBox(t, 'reason', t)); });
+  }
+  function syncClsChips() {
+    var e = days[openKey] || {}, nm = e.cls && e.cls.name ? e.cls.name.trim().toLowerCase() : '';
+    document.querySelectorAll('#clsChips .chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', nm && nm === c.dataset.cls.toLowerCase() ? 'true' : 'false');
+    });
+  }
+  function syncSheet() {
+    var e = days[openKey] || {};
+    function tog(id, on, labelOn) {
+      var b = $(id);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.querySelector('.tstate').textContent = on ? labelOn : 'Add';
+    }
+    tog('#tGym', !!e.gym, e.gym && e.gym.type ? e.gym.type : 'Logged');
+    tog('#tCls', !!e.cls, e.cls && e.cls.name ? e.cls.name : 'Logged');
+    tog('#tRun', !!e.run, e.run && e.run.km ? fmtKm(e.run.km) : 'Logged');
+    tog('#tFood', !!e.food, e.food && protTotal(e) ? '~' + protTotal(e) + ' g' : (goalHit(e) ? 'Goal hit' : 'Logged'));
+    $('#tRest').setAttribute('aria-pressed', e.rest ? 'true' : 'false');
+    $('#tSkip').setAttribute('aria-pressed', e.skip && !e.skip.proc ? 'true' : 'false');
+    $('#tProc').setAttribute('aria-pressed', e.skip && e.skip.proc ? 'true' : 'false');
+    $('#pSkip').hidden = !e.skip;
+    var sk = e.skip && typeof e.skip === 'object' ? e.skip : null;
+    document.querySelectorAll('#skipChips input').forEach(function (c) {
+      c.checked = !!(sk && sk.tags && sk.tags.indexOf(c.dataset.reason) >= 0);
+    });
+    syncClsChips();
+    $('#pGym').hidden = !e.gym;
+    $('#pCls').hidden = !e.cls;
+    $('#pRun').hidden = !e.run;
+    $('#pFood').hidden = !e.food;
+    document.querySelectorAll('#gymChips input').forEach(function (c) {
+      c.checked = !!(e.gym && gymTypes(e).indexOf(c.dataset.type) >= 0);
+    });
+    $('#proteinBtn').setAttribute('aria-pressed', goalHit(e) ? 'true' : 'false');
+    syncExtras();
+  }
+  function syncExtras() {
+    var e = days[openKey] || {};
+    document.querySelectorAll('.miss').forEach(function (b) {
+      var m = e.food && e.food.meals && e.food.meals[b.dataset.miss];
+      b.setAttribute('aria-pressed', m && m.skip ? 'true' : 'false');
+    });
+    $('#bingeBtn').setAttribute('aria-pressed', binged(e) ? 'true' : 'false');
+    $('#bingeWrap').hidden = !binged(e);
+    document.querySelectorAll('.chip.med').forEach(function (b) { b.setAttribute('aria-pressed', e.meds && e.meds[b.dataset.med] ? 'true' : 'false'); });
+    document.querySelectorAll('.chip.caf').forEach(function (b) {
+      var n = e.caf && Number(e.caf[b.dataset.caf]) || 0;
+      b.classList.toggle('on', n > 0);
+      b.querySelector('.ct').textContent = n ? '×' + n : '';
+      b.setAttribute('aria-label', b.dataset.name + (n ? ', ' + n + ' logged' : '') + ', tap to add one');
+    });
+    var mg = cafMg(e);
+    $('#cafSum').innerHTML = mg ? 'About ' + mg + ' mg caffeine today. <button type="button" id="cafUndo">Remove last</button>' : 'Tap a drink each time you have one.';
+  }
+  function updateProt() {
+    var e = days[openKey], n = protTotal(e);
+    $('#protTotal').textContent = n ? (n >= GOAL ? 'About ' + n + ' g protein, goal of ' + GOAL + ' g reached' : 'About ' + n + ' g of your ' + GOAL + ' g goal, ' + (GOAL - n) + ' g to go') : 'Goal: ' + GOAL + ' g protein a day';
+    if (e && e.food) $('#tFood .tstate').textContent = n ? '~' + n + ' g' : (goalHit(e) ? 'Goal hit' : 'Logged');
+    $('#proteinBtn').setAttribute('aria-pressed', goalHit(e) ? 'true' : 'false');
+  }
+  function updatePace() {
+    var km = parseFloat($('#runKm').value), mn = parseFloat($('#runMin').value);
+    var p = paceOf(km, mn);
+    $('#pace').textContent = p ? 'Pace ' + p : '';
+  }
+  function openDay(k, opener) {
+    openKey = k;
+    lastFocus = opener || document.activeElement;
+    lastKey = k;
+    lastSel = lastFocus && lastFocus.classList && lastFocus.classList.contains('ycell') ? '.ycell' : '.day';
+    var d = parseKey(k), e = days[k] || {};
+    var todayKey = keyOf(new Date());
+    $('#sheetTitle').textContent = fmtLong.format(d);
+    $('#sheetSub').textContent = k === todayKey ? 'Today' : (k === keyOf(addDays(new Date(), -1)) ? 'Yesterday' : (k === keyOf(addDays(new Date(), 1)) ? 'Tomorrow' : String(d.getFullYear())));
+    $('#gymNote').value = e.gym && e.gym.note ? e.gym.note : '';
+    $('#clsName').value = e.cls && e.cls.name ? e.cls.name : '';
+    $('#clsTime').value = e.cls && e.cls.time ? e.cls.time : '';
+    $('#clsNote').value = e.cls && e.cls.note ? e.cls.note : '';
+    $('#runKm').value = e.run && e.run.km ? e.run.km : '';
+    $('#runMin').value = e.run && e.run.min ? e.run.min : '';
+    $('#runNote').value = e.run && e.run.note ? e.run.note : '';
+    $('#foodWhat').value = e.food && e.food.what ? e.food.what : '';
+    MEALS.forEach(function (x) {
+      var mm = e.food && e.food.meals && e.food.meals[x[0]] || {};
+      $('#meal' + x[0].toUpperCase()).value = mm.what || '';
+      $('#meal' + x[0].toUpperCase() + 'g').value = mm.g ? mm.g : '';
+    });
+    updateProt();
+    $('#skipNote').value = e.skip && e.skip.note ? e.skip.note : '';
+    $('#bingeNote').value = e.food && e.food.binge && e.food.binge.note ? e.food.binge.note : '';
+    resetClear();
+    updatePace();
+    syncSheet();
+    $('#overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#sheet').scrollTop = 0;
+    $('#sheet').focus();
+  }
+  function closeDay() {
+    if ($('#overlay').hidden) return;
+    $('#overlay').hidden = true;
+    document.body.style.overflow = '';
+    var back = lastFocus;
+    if (back && !back.isConnected && lastKey) {
+      back = document.querySelector((lastSel || '.day') + '[data-key="' + lastKey + '"]');
+    }
+    openKey = null;
+    if (back && back.focus) { try { back.focus(); } catch (e) {} }
+  }
+  var clearArmed = false, clearTimer = null;
+  function resetClear() {
+    clearArmed = false; clearTimeout(clearTimer);
+    var b = $('#clearDay'); b.textContent = 'Clear this day'; b.classList.remove('confirm');
+  }
+
+  /* ---------- samples ---------- */
+  function loadSample() {
+    var mon = mondayOf(new Date());
+    var s = [
+      { gym: { type: 'Push', note: 'Bench, shoulder press, dips' }, food: { what: 'Eggs on toast, chicken rice bowl, whey shake', protein: true } },
+      { run: { km: 5, min: 30, note: 'Easy 5k' }, food: { what: 'Oats, tuna salad, pasta', protein: false } },
+      { rest: true, food: { what: 'Light day', protein: true } },
+      { gym: { type: 'Pull', note: 'Rows, pull-ups, curls' }, food: { what: 'Greek yoghurt, steak and veg', protein: true } },
+      { gym: { type: 'Pilates', note: 'Reformer class' }, run: { km: 8, min: 48, note: 'Tempo' } },
+      { gym: { type: 'Legs', note: 'Squats, RDLs, lunges' }, food: { what: 'Big breakfast, salmon bowl', protein: true } },
+      {}
+    ];
+    s.forEach(function (e, i) {
+      var k = keyOf(addDays(mon, i));
+      if (has(days[k]) || !has(e)) return;
+      var copy = JSON.parse(JSON.stringify(e)); copy.ex = true;
+      days[k] = copy;
+    });
+    touchAllMonths();
+    toast('Sample week added');
+  }
+  function clearSamples() {
+    var gone = [];
+    Object.keys(days).forEach(function (k) { if (days[k] && days[k].ex) { gone.push(k); delete days[k]; } });
+    touchAllMonths(gone);
+    toast('Samples cleared');
+  }
+
+  /* ---------- backup ---------- */
+  function exportBackup() {
+    var payload = JSON.stringify({ app: 'tally-week', v: 1, exported: new Date().toISOString(), days: days }, null, 2);
+    var name = 'tally-week-backup-' + keyOf(new Date()) + '.json';
+    try {
+      var url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('Backup ready');
+    } catch (e) { toast('Could not save the backup'); }
+  }
+  function importBackup(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var obj = JSON.parse(String(r.result));
+        var inc = obj && obj.days && typeof obj.days === 'object' ? obj.days : null;
+        if (!inc) throw new Error('shape');
+        var n = 0;
+        Object.keys(inc).forEach(function (k) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && inc[k] && typeof inc[k] === 'object') { days[k] = inc[k]; n++; }
+        });
+        touchAllMonths();
+        toast('Imported ' + n + ' days');
+      } catch (e) { toast('That file is not a Tally Week backup'); }
+    };
+    r.readAsText(file);
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var dayBtn = t.closest('.day, .ycell');
+    if (dayBtn && dayBtn.dataset.key) { openDay(dayBtn.dataset.key, dayBtn); return; }
+    if (t.closest('[data-close]')) { closeDay(); return; }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeDay();
+  });
+  $('#prev').addEventListener('click', function () { weekStart = addDays(weekStart, -7); scheduleRender(); });
+  $('#next').addEventListener('click', function () { weekStart = addDays(weekStart, 7); scheduleRender(); });
+  $('#today').addEventListener('click', function () { weekStart = mondayOf(new Date()); scheduleRender(); });
+  $('#loadSample').addEventListener('click', loadSample);
+  $('#clearSample').addEventListener('click', clearSamples);
+  $('#exportBtn').addEventListener('click', exportBackup);
+  $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
+  $('#importFile').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (f) importBackup(f);
+    ev.target.value = '';
+  });
+
+  $('#tGym').addEventListener('click', function () {
+    var e = entry(openKey);
+    if (e.gym) delete e.gym; else { e.gym = { type: '', note: '' }; delete e.rest; delete e.skip; }
+    commit(openKey); syncSheet();
+    if (e.gym) { var run = gymRun(openKey); if (run >= 4) celebrate(run); }
+  });
+  $('#tCls').addEventListener('click', function () {
+    var e = entry(openKey);
+    if (e.cls) delete e.cls; else { e.cls = { name: '', time: '', note: '' }; delete e.rest; delete e.skip; }
+    commit(openKey); syncSheet();
+    if (e.cls) $('#clsName').focus();
+  });
+  function clsInput() {
+    var e = days[openKey]; if (!e || !e.cls) return;
+    e.cls.name = $('#clsName').value; e.cls.time = $('#clsTime').value; e.cls.note = $('#clsNote').value;
+    commit(openKey);
+    $('#tCls .tstate').textContent = e.cls.name || 'Logged';
+    syncClsChips();
+  }
+  $('#clsChips').addEventListener('click', function (ev) {
+    var c = ev.target.closest('.chip'); if (!c) return;
+    var e = days[openKey]; if (!e || !e.cls) return;
+    var same = e.cls.name && e.cls.name.trim().toLowerCase() === c.dataset.cls.toLowerCase();
+    $('#clsName').value = same ? '' : c.dataset.cls;
+    clsInput();
+  });
+  $('#clsName').addEventListener('input', clsInput);
+  $('#clsTime').addEventListener('input', clsInput);
+  $('#clsNote').addEventListener('input', clsInput);
+  $('#tRun').addEventListener('click', function () {
+    var e = entry(openKey);
+    if (e.run) delete e.run; else { e.run = { km: 0, min: 0, note: '' }; delete e.rest; delete e.skip; }
+    commit(openKey); syncSheet();
+    updatePace();
+  });
+  $('#tFood').addEventListener('click', function () {
+    var e = entry(openKey);
+    if (e.food) delete e.food; else e.food = { what: '', protein: false, meals: {} };
+    commit(openKey); syncSheet(); updateProt();
+    if (e.food) revealPanel('#pFood', '#mealB');
+  });
+  function revealPanel(sel, focusSel) {
+    var pnl = $(sel);
+    try { pnl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { pnl.scrollIntoView(); }
+    if (focusSel && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) $(focusSel).focus({ preventScroll: true });
+  }
+  function mealInput() {
+    var e = days[openKey]; if (!e || !e.food) return;
+    var meals = {};
+    MEALS.forEach(function (x) {
+      var w = $('#meal' + x[0].toUpperCase()).value, g = parseFloat($('#meal' + x[0].toUpperCase() + 'g').value);
+      var old = e.food.meals && e.food.meals[x[0]];
+      if (w.trim() || g > 0 || (old && old.skip)) meals[x[0]] = { what: w, g: g > 0 ? g : 0 };
+      if (old && old.skip && meals[x[0]]) meals[x[0]].skip = true;
+    });
+    e.food.meals = meals;
+    updateProt(); commit(openKey);
+  }
+  ['B', 'L', 'D'].forEach(function (k) { $('#meal' + k).addEventListener('input', mealInput); $('#meal' + k + 'g').addEventListener('input', mealInput); });
+  function foodEntry() {
+    var e = entry(openKey);
+    if (!e.food) { e.food = { what: '', protein: false, meals: {} }; syncSheet(); updateProt(); }
+    if (!e.food.meals || typeof e.food.meals !== 'object') e.food.meals = {};
+    return e;
+  }
+  document.querySelectorAll('.miss').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var e = foodEntry(), k = b.dataset.miss, m = e.food.meals[k] || { what: '', g: 0 };
+      if (m.skip) delete m.skip; else m.skip = true;
+      if (!m.skip && !String(m.what || '').trim() && !(m.g > 0)) delete e.food.meals[k]; else e.food.meals[k] = m;
+      commit(openKey); syncExtras();
+    });
+  });
+  $('#bingeBtn').addEventListener('click', function () {
+    var e = foodEntry();
+    if (e.food.binge) delete e.food.binge; else e.food.binge = { note: $('#bingeNote').value || '' };
+    commit(openKey); syncExtras();
+  });
+  $('#bingeNote').addEventListener('input', function (ev) { var e = days[openKey]; if (!binged(e)) return; e.food.binge.note = ev.target.value; commit(openKey); });
+  document.querySelectorAll('.chip.med').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var e = entry(openKey); if (!e.meds || typeof e.meds !== 'object') e.meds = {};
+      if (e.meds[b.dataset.med]) delete e.meds[b.dataset.med]; else e.meds[b.dataset.med] = true;
+      if (!hasMeds(e)) delete e.meds;
+      commit(openKey); syncExtras();
+    });
+  });
+  var cafLast = [];
+  $('#cafRow').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chip.caf'); if (!b) return;
+    var e = entry(openKey); if (!e.caf || typeof e.caf !== 'object') e.caf = {};
+    e.caf[b.dataset.caf] = (Number(e.caf[b.dataset.caf]) || 0) + 1;
+    cafLast.push([openKey, b.dataset.caf]);
+    commit(openKey); syncExtras();
+  });
+  $('#cafSum').addEventListener('click', function (ev) {
+    if (!ev.target.closest('#cafUndo')) return;
+    var e = days[openKey]; if (!e || !e.caf) return;
+    var last = null;
+    for (var i = cafLast.length - 1; i >= 0; i--) if (cafLast[i][0] === openKey) { last = cafLast.splice(i, 1)[0][1]; break; }
+    if (!last) CAF.forEach(function (x) { if (Number(e.caf[x[0]]) > 0) last = x[0]; });
+    if (!last) return;
+    e.caf[last] = (Number(e.caf[last]) || 0) - 1;
+    if (e.caf[last] <= 0) delete e.caf[last];
+    if (!cafMg(e)) delete e.caf;
+    commit(openKey); syncExtras();
+  });
+  $('#tRest').addEventListener('click', function () {
+    var e = entry(openKey);
+    if (e.rest) delete e.rest; else { e.rest = true; delete e.skip; delete e.gym; delete e.cls; delete e.run; }
+    commit(openKey); syncSheet();
+  });
+  function setSkipKind(proc) {
+    var e = entry(openKey);
+    if (e.skip && !!e.skip.proc === proc) delete e.skip;
+    else {
+      var keep = e.skip && typeof e.skip === 'object' ? e.skip : { tags: [], note: '' };
+      e.skip = keep; if (proc) keep.proc = true; else delete keep.proc;
+      delete e.rest; delete e.gym; delete e.cls; delete e.run;
+    }
+    commit(openKey); syncSheet();
+    if (e.skip && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) $('#skipNote').focus();
+  }
+  $('#tSkip').addEventListener('click', function () { setSkipKind(false); });
+  $('#tProc').addEventListener('click', function () { setSkipKind(true); });
+  $('#skipChips').addEventListener('change', function (ev) {
+    var c = ev.target.closest('input[data-reason]'); if (!c) return;
+    var e = days[openKey]; if (!e || !e.skip) { c.checked = false; return; }
+    var sk = ensureSkip(e), i = sk.tags.indexOf(c.dataset.reason);
+    if (c.checked && i < 0) sk.tags.push(c.dataset.reason);
+    if (!c.checked && i >= 0) sk.tags.splice(i, 1);
+    commit(openKey);
+  });
+  $('#skipNote').addEventListener('input', function (ev) {
+    var e = days[openKey]; if (!e || !e.skip) return;
+    ensureSkip(e).note = ev.target.value;
+    commit(openKey);
+  });
+  $('#gymChips').addEventListener('change', function (ev) {
+    var c = ev.target.closest('input[data-type]'); if (!c) return;
+    var e = days[openKey]; if (!e || !e.gym) { c.checked = false; return; }
+    var cur = gymTypes(e), at = cur.indexOf(c.dataset.type);
+    if (c.checked && at < 0) cur.push(c.dataset.type);
+    if (!c.checked && at >= 0) cur.splice(at, 1);
+    cur.sort(function (x, y) { return TYPES.indexOf(x) - TYPES.indexOf(y); });
+    e.gym.types = cur; e.gym.type = cur.join(' + ');
+    commit(openKey); syncSheet();
+  });
+  $('#gymNote').addEventListener('input', function (ev) { var e = days[openKey]; if (!e || !e.gym) return; e.gym.note = ev.target.value; commit(openKey); });
+  function runInput() {
+    var e = days[openKey]; if (!e || !e.run) return;
+    var km = parseFloat($('#runKm').value), mn = parseFloat($('#runMin').value);
+    e.run.km = km > 0 ? km : 0; e.run.min = mn > 0 ? mn : 0; e.run.note = $('#runNote').value;
+    updatePace(); commit(openKey);
+    $('#tRun .tstate').textContent = e.run.km ? fmtKm(e.run.km) : 'Logged';
+  }
+  $('#runKm').addEventListener('input', runInput);
+  $('#runMin').addEventListener('input', runInput);
+  $('#runNote').addEventListener('input', runInput);
+  $('#foodWhat').addEventListener('input', function (ev) { var e = days[openKey]; if (!e || !e.food) return; e.food.what = ev.target.value; commit(openKey); });
+  $('#proteinBtn').addEventListener('click', function () {
+    var e = days[openKey]; if (!e || !e.food) return;
+    if (protTotal(e) >= GOAL) { toast('Your meals already add up to ' + GOAL + ' g'); syncSheet(); return; }
+    e.food.protein = !e.food.protein;
+    commit(openKey); syncSheet();
+  });
+  $('#clearDay').addEventListener('click', function () {
+    if (!openKey) return;
+    if (!clearArmed) {
+      clearArmed = true;
+      var b = $('#clearDay'); b.textContent = 'Tap again to clear'; b.classList.add('confirm');
+      clearTimer = setTimeout(resetClear, 3500);
+      return;
+    }
+    delete days[openKey];
+    touch(openKey);
+    resetClear();
+    $('#gymNote').value = ''; $('#clsName').value = ''; $('#clsTime').value = ''; $('#clsNote').value = ''; $('#runKm').value = ''; $('#runMin').value = ''; $('#runNote').value = ''; $('#foodWhat').value = ''; $('#skipNote').value = ''; $('#bingeNote').value = ''; ['B', 'L', 'D'].forEach(function (k) { $('#meal' + k).value = ''; $('#meal' + k + 'g').value = ''; });
+    updatePace(); syncSheet();
+  });
+
+  $('#yearView').addEventListener('click', function (ev) {
+    var c = ev.target.closest('.chip'); if (!c) return;
+    yearView = c.dataset.yv;
+    try { localStorage.setItem('tallyweek.yearview', yearView); } catch (e) {}
+    renderYear();
+  });
+  $('#patterns').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-range]'); if (!b) return;
+    skipRange = Number(b.dataset.range) || 0;
+    renderPatterns();
+  });
+
+  /* ---------- boot ---------- */
+  buildChips();
+  render();
+  pendingLog = readHash();
+  window.addEventListener('hashchange', function () { var h = readHash(); if (h) { pendingLog = h; applyPending(); } });
+  initStore();
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+})();
+</script>
+
+
+
+</body></html>
