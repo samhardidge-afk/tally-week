@@ -670,6 +670,15 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .stat.k-run .sline .ic { color: color-mix(in srgb, var(--run) 70%, var(--ink)); }
 .stat.k-food .sline .ic { color: color-mix(in srgb, var(--food) 70%, var(--ink)); }
 @media (max-width: 760px) { .stat .sline .ic { width: 17px; height: 17px; } .stat .sline { gap: 4px; } .stats { column-gap: 8px; } .stat b.num { font-size: 24px; } .stat .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } }
+
+/* phone taps (Sam 13:09/13:30): no double-tap zoom anywhere (pinch zoom still works), bigger week buttons */
+html { touch-action: manipulation; }
+button, a, input, label, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 760px) {
+  .nav .round { width: 48px; height: 48px; border-radius: 14px; font-size: 24px; }
+  .nav #today { min-height: 48px; padding: 0 14px; border-radius: 14px; }
+  .nav { gap: 6px; }
+}
 </style>
 
 <div class="wrap">
