@@ -306,6 +306,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
 @keyframes msgIn { 0% { opacity: 0; transform: translateY(10px); } 20%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .boom .big, .boom .bit, .boom .msg { animation-duration: 0.01s; } .boom .bit { display: none; } }
 
+.storewarn { flex-basis: 100%; color: var(--ink) !important; border-left: 4px solid var(--gym); padding-left: 10px; }
 .connectform { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
 .connectform input { flex: 1 1 220px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); font-size: 16px; }
 
@@ -359,9 +360,10 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
 
   <div class="notice" id="connect" hidden>
     <p><strong>Sync this device.</strong> Paste your GitHub token once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer. Until then it saves on this device only.</p>
-    <form id="connectForm" class="connectform">
-      <input id="ghOwner" type="text" autocomplete="off" autocapitalize="off" placeholder="GitHub username" aria-label="GitHub username" hidden>
-      <input id="ghToken" type="password" autocomplete="off" autocapitalize="off" placeholder="github_pat_…" aria-label="GitHub token">
+    <p class="storewarn" id="storeWarn" hidden><strong>This window can't keep anything.</strong> It wipes the key and any days logged here when it closes. In Safari, open Settings, Privacy, and turn off Block all cookies, and make sure this isn't a Private window. Your password manager can still fill the key in one tap.</p>
+    <form id="connectForm" class="connectform" action="#" method="post">
+      <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="GitHub username" aria-label="GitHub username">
+      <input id="ghToken" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Paste your token (github_pat_…)" aria-label="GitHub token">
       <button class="pill solid" type="submit">Connect</button>
       <button class="pill" type="button" id="disconnect" hidden>Disconnect this device</button>
     </form>
@@ -614,7 +616,13 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   days = JSON.parse(JSON.stringify(localAtStart));
 
   function loadLocal() { try { var t = localStorage.getItem(LS_KEY); return t ? (JSON.parse(t) || {}) : {}; } catch (e) { return {}; } }
-  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(days)); } catch (e) {} }
+  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(days)); } catch (e) { storeBroken = true; } }
+  /* true when this browser window really keeps data between launches (false in Private windows or with all cookies blocked) */
+  var storeBroken = false;
+  function storageWorks() {
+    try { localStorage.setItem('tallyweek.test', '1'); var ok = localStorage.getItem('tallyweek.test') === '1'; localStorage.removeItem('tallyweek.test'); return ok && !storeBroken; } catch (e) { return false; }
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   /* ---------- save status ---------- */
   var SYNC_TEXT = {
@@ -624,7 +632,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     saving: 'Saving…',
     offline: 'Offline, saved on this device',
     auth: 'Token not working · Reconnect',
-    error: 'GitHub unreachable, saved on this device'
+    error: 'Sync failed, saved on this device · Retry'
   };
   function setSync(state) {
     var el = $('#sync');
@@ -693,7 +701,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
       if (dirty.size) later(2000);
     } catch (e) {
       if (e instanceof AuthError) { setSync('auth'); showConnect(true); }
-      else setSync(navigator.onLine === false ? 'offline' : 'error');
+      else { setSync(navigator.onLine === false ? 'offline' : 'error'); if (navigator.onLine !== false) toast('Sync failed: ' + (e && e.message ? e.message : 'no answer from GitHub') + '. Your days are kept here and will sync later.'); }
     } finally {
       syncing = false;
       if (wanted) later(300);
@@ -716,14 +724,14 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   /* ---------- connect this device ---------- */
   function showConnect(open) {
     $('#connect').hidden = !open;
-    $('#ghOwner').hidden = !!defaultOwner();
     $('#disconnect').hidden = !gh;
-    if (gh && !defaultOwner()) $('#ghOwner').value = gh.owner;
+    $('#ghOwner').value = gh ? gh.owner : ($('#ghOwner').value || defaultOwner());
+    $('#storeWarn').hidden = storageWorks();
     renderNotices();
   }
   $('#connectForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    var token = $('#ghToken').value.trim(), owner = defaultOwner() || $('#ghOwner').value.trim();
+    var token = $('#ghToken').value.trim(), owner = $('#ghOwner').value.trim() || defaultOwner();
     if (!token || !owner) { toast(owner ? 'Paste your token first' : 'Add your GitHub username'); return; }
     var g = { token: token, owner: owner, repo: 'tally-week-data' };
     try {
@@ -731,10 +739,11 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
       if (!r.ok) { toast(r.status === 404 || r.status === 401 ? "That token can't open " + owner + '/tally-week-data' : 'GitHub said ' + r.status); return; }
     } catch (e) { toast('Could not reach GitHub'); return; }
     gh = g;
-    try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
-    $('#ghToken').value = '';
-    showConnect(false);
-    toast('Connected. Syncing your log');
+    var kept = false;
+    try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); kept = !!loadGh(); } catch (e) {}
+    showConnect(!kept);
+    if (kept) $('#ghToken').value = '';
+    toast(kept ? 'Connected and saved on this device. Syncing your log' : "Connected for now, but this window can't keep the key");
     sync();
   });
   $('#disconnect').addEventListener('click', function () {
