@@ -516,6 +516,20 @@ h3 { font-weight: 700; }
   .dock a:active { transform: scale(0.96); }
   .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* 1. glossy pastel pills, lit from the top, like the logo */
+:root {
+  --gym-hi: #efb8ad; --gym-lo: #cf7f6b; --cls-hi: #d4c8eb; --cls-lo: #aa95bf; --run-hi: #b8dace; --run-lo: #84ad98;
+  --food-hi: #eed299; --food-lo: #cda250; --rest-hi: #cad7ee; --rest-lo: #9caac3; --skip-hi: #d9d0c1; --skip-lo: #ada28f;
+  --pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 4px rgba(90, 60, 20, 0.10), 0 3px 8px rgba(107, 74, 26, 0.18);
+  --pill-press: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 2px 4px rgba(90, 60, 20, 0.16), 0 1px 2px rgba(107, 74, 26, 0.16);
+}
+.dock a { color: var(--on-color); border-color: rgba(255, 255, 255, 0.55); box-shadow: var(--pill-shadow), 0 8px 22px rgba(60, 45, 20, 0.16); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+.dock a[href="#log-gym"] { background: linear-gradient(180deg, var(--gym-hi), var(--gym) 55%, var(--gym-lo)); }
+.dock a[href="#log-class"] { background: linear-gradient(180deg, var(--cls-hi), var(--cls) 55%, var(--cls-lo)); }
+.dock a[href="#log-run"] { background: linear-gradient(180deg, var(--run-hi), var(--run) 55%, var(--run-lo)); }
+.dock a[href="#log-food"] { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
+.dock a:active { transform: translateY(2px) scale(0.98); box-shadow: var(--pill-press); }
 </style>
 
 <div class="wrap">
