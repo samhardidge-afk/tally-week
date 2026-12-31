@@ -1834,7 +1834,21 @@ h3 { font-weight: 700; }
   pendingLog = readHash();
   window.addEventListener('hashchange', function () { var h = readHash(); if (h) { pendingLog = h; applyPending(); } });
   initStore();
-  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  /* updates: check for a new version each time the app opens or comes back, and reload into it once.
+     Days and the key live in localStorage, so a reload loses nothing; an open entry waits until it's closed. */
+  if ('serviceWorker' in navigator) {
+    try {
+      var hadSw = !!navigator.serviceWorker.controller, reloaded = false;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      }).catch(function () {});
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadSw || reloaded) return;
+        var go = function () { if (reloaded) return; reloaded = true; try { saveLocal(); } catch (e) {} location.reload(); };
+        if ($('#overlay').hidden) go(); else { var t = setInterval(function () { if ($('#overlay').hidden) { clearInterval(t); go(); } }, 500); }
+      });
+    } catch (e) {}
+  }
 })();
 </script>
 
