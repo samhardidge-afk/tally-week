@@ -577,14 +577,41 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .bar, .track > * { opacity: 0.7; }
 .tog[aria-pressed="true"] { color: var(--ink); }
 
-/* pressed-in options (Sam 12:31): the picked option sinks into the surface instead of turning black */
-.chip[aria-pressed="true"]:not(.binge):not(.med), .chip.caf.on, .opt input:checked + span {
-  background: color-mix(in srgb, var(--ink) 9%, var(--solid)); color: var(--ink); border-color: transparent;
-  box-shadow: inset 0 2px 5px rgba(60, 40, 15, 0.22), inset 0 1px 1px rgba(60, 40, 15, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7);
-  transform: translateY(1px);
+/* ===== One soft system everywhere (Sam 12:32: "exactly the vibe", 12:33: "as global as possible") =====
+   Buttons sit slightly raised on cream; anything picked or switched on sinks in. No solid black, no bright fills. */
+:root {
+  --sunk-bg: color-mix(in srgb, var(--ink) 9%, var(--solid));
+  --sunk: inset 0 2px 5px rgba(60, 40, 15, 0.22), inset 0 1px 1px rgba(60, 40, 15, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7);
+  --raised: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(60, 40, 15, 0.10), 0 4px 12px rgba(60, 40, 15, 0.08);
 }
-:root[data-theme="dark"] .chip[aria-pressed="true"]:not(.binge):not(.med), :root[data-theme="dark"] .chip.caf.on, :root[data-theme="dark"] .opt input:checked + span { background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 245, 225, 0.08); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-pressed="true"]:not(.binge):not(.med), :root:not([data-theme="light"]) .chip.caf.on, :root:not([data-theme="light"]) .opt input:checked + span { background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 245, 225, 0.08); } }
+:root[data-theme="dark"] { --sunk-bg: rgba(0, 0, 0, 0.28); --sunk: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 245, 225, 0.08); --raised: inset 0 1px 0 rgba(255, 245, 225, 0.08), 0 2px 8px rgba(0, 0, 0, 0.3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sunk-bg: rgba(0, 0, 0, 0.28); --sunk: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 245, 225, 0.08); --raised: inset 0 1px 0 rgba(255, 245, 225, 0.08), 0 2px 8px rgba(0, 0, 0, 0.3); } }
+
+/* raised: every button at rest */
+.chip, .opt span, .miss, .tog, .restbtn, .round, .pill, .x, .sync { box-shadow: var(--raised); }
+.pill.solid { background: var(--solid); color: var(--ink); border-color: rgba(255, 255, 255, 0.6); font-weight: 700; }
+
+/* sunk: picked, switched on, or being pressed */
+.chip[aria-pressed="true"], .chip.caf.on, .opt input:checked + span, .miss[aria-pressed="true"],
+.tog[aria-pressed="true"], .restbtn[aria-pressed="true"],
+.chip:active, .opt span:active, .miss:active, .tog:active, .restbtn:active, .round:active, .pill:active, .x:active, .sync:active {
+  box-shadow: var(--sunk); border-color: transparent; transform: translateY(1px);
+}
+.chip[aria-pressed="true"], .chip.caf.on, .opt input:checked + span, .miss[aria-pressed="true"], .pill.solid:active { background: var(--sunk-bg); color: var(--ink); }
+/* picked things that carry an activity colour keep a pale tint of it */
+.tog[aria-pressed="true"], .tog[aria-pressed="true"] .tstate, .restbtn[aria-pressed="true"] { color: var(--ink); }
+.restbtn[aria-pressed="true"] { background: color-mix(in srgb, var(--rest) 45%, var(--solid)); }
+.restbtn.skip[aria-pressed="true"], #skipChips .opt input:checked + span { background: color-mix(in srgb, var(--skip) 45%, var(--solid)); }
+.restbtn.proc[aria-pressed="true"] { background: color-mix(in srgb, var(--proc) 45%, var(--solid)); }
+.chip.binge[aria-pressed="true"] { background: color-mix(in srgb, var(--binge) 40%, var(--solid)); color: var(--ink); }
+.chip.med[aria-pressed="true"] { background: color-mix(in srgb, var(--med) 40%, var(--solid)); color: var(--ink); }
+#skipChips .opt input:checked + span { color: var(--ink); }
+
+/* small labels and notes: no black blocks */
+.todaytag { background: var(--sunk-bg); color: var(--ink); box-shadow: var(--sunk); }
+.toast { background: var(--solid); color: var(--ink); box-shadow: var(--raised), 0 10px 30px rgba(60, 40, 15, 0.18); border: 1px solid rgba(255, 255, 255, 0.6); }
+.bar.on { background: color-mix(in srgb, var(--gym) 70%, var(--solid)); }
+@media (prefers-reduced-motion: reduce) { .chip, .opt span, .miss, .tog, .restbtn, .round, .pill, .x, .sync { transform: none !important; } }
 </style>
 
 <div class="wrap">
