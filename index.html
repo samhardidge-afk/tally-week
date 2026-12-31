@@ -645,7 +645,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     <p><strong>Sync this device.</strong> Paste your GitHub token once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer. Until then it saves on this device only.</p>
     <p class="storewarn" id="storeWarn" hidden><strong>This window can't keep anything.</strong> It wipes the key and any days logged here when it closes. In Safari, open Settings, Privacy, and turn off Block all cookies, and make sure this isn't a Private window. Your password manager can still fill the key in one tap.</p>
     <form id="connectForm" class="connectform" action="#" method="post">
-      <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="GitHub username" aria-label="GitHub username">
+      <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="GitHub username" aria-label="GitHub username" hidden>
       <input id="ghToken" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Paste your token (github_pat_…)" aria-label="GitHub token">
       <button class="pill solid" type="submit">Connect</button>
       <button class="pill" type="button" id="disconnect" hidden>Disconnect this device</button>
@@ -937,7 +937,19 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   var seen = new Set(loadList(SEEN_KEY));   // days this device has seen in data.json: only those can be deleted from here
   var gh = loadGh(), remoteSha = null, editCount = 0, lastEdit = {};
   loadDirty().forEach(function (k) { dirty.add(k); });
-  function loadGh() { try { var g = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); return g && g.token && g.owner ? g : null; } catch (e) { return null; } }
+  /* The log always lives in <owner>/tally-week-data, where <owner> comes from the site's own address (owner.github.io).
+     Only on another host (testing on a computer) is the username typed in. A wrong owner kept from an autofill is corrected here,
+     keeping the key. */
+  function loadGh() {
+    try {
+      var g = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
+      if (!g || !g.token) return null;
+      var own = defaultOwner();
+      if (own && (g.owner !== own || g.repo !== 'tally-week-data')) { g.owner = own; g.repo = 'tally-week-data'; localStorage.setItem(GH_KEY, JSON.stringify(g)); }
+      return g.owner ? g : null;
+    } catch (e) { return null; }
+  }
+  function validOwner(o) { return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(o); }
   function loadList(key) { try { var d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function loadDirty() { try { var d = JSON.parse(localStorage.getItem(DIRTY_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify(Array.from(dirty))); } catch (e) {} }
@@ -1028,14 +1040,17 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   function showConnect(open) {
     $('#connect').hidden = !open;
     $('#disconnect').hidden = !gh;
-    $('#ghOwner').value = gh ? gh.owner : ($('#ghOwner').value || defaultOwner());
+    $('#ghOwner').hidden = !!defaultOwner();
+    if (defaultOwner()) $('#ghOwner').value = defaultOwner(); else if (gh) $('#ghOwner').value = gh.owner;
     $('#storeWarn').hidden = storageWorks();
     renderNotices();
   }
   $('#connectForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    var token = $('#ghToken').value.trim(), owner = $('#ghOwner').value.trim() || defaultOwner();
-    if (!token || !owner) { toast(owner ? 'Paste your token first' : 'Add your GitHub username'); return; }
+    var token = $('#ghToken').value.trim(), owner = defaultOwner() || $('#ghOwner').value.trim();
+    if (defaultOwner()) $('#ghOwner').value = owner;   // undo a password manager's autofill of the hidden name field
+    if (!token) { toast('Paste your token first'); return; }
+    if (!validOwner(owner)) { toast('Add your GitHub username'); return; }
     var g = { token: token, owner: owner, repo: 'tally-week-data' };
     try {
       var r = await api(g, '');
