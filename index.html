@@ -12,9 +12,10 @@
 <meta name="theme-color" content="#1E1A16" media="(prefers-color-scheme: dark)">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Kev, the mascot: changes with what today holds */
-.kevrow { display: flex; align-items: center; gap: 10px; margin-bottom: -6px; }
-.kevrow .summary { margin-bottom: 0; }
-.kev { width: 84px; aspect-ratio: 620 / 560; flex: none; border: 0; padding: 0; background: none; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.kevrow { display: flex; align-items: center; gap: 14px; }
+.kevside { flex: 1 1 0; min-width: 0; }
+.srsum { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
+.kev { width: clamp(130px, 38vw, 190px); aspect-ratio: 620 / 560; flex: none; border: 0; padding: 0; background: none; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .kev:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 16px; }
 .kev.pop { animation: kevPop 0.45s cubic-bezier(.2,1.6,.4,1); }
 @keyframes kevPop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
@@ -667,8 +668,8 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     </nav>
   </header>
 
-  <div class="kevrow"><button class="kev" id="kev" type="button" aria-label="Kev"></button><p class="summary" id="summary" aria-live="polite"></p></div>
-  <section class="stats" id="stats" aria-label="This week at a glance"></section>
+  <div class="kevrow"><button class="kev" id="kev" type="button" aria-label="Kev"></button><div class="kevside"><p class="summary srsum" id="summary" aria-live="polite"></p>
+  <section class="stats" id="stats" aria-label="This week at a glance"></section></div></div>
 
   <div class="notice" id="connect" hidden>
     <p><strong>Sync this device.</strong> <span id="connectWhere">Paste your GitHub key once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer.</span> Until then it saves on this device only.</p>
@@ -1263,7 +1264,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
     var big = function (n, label, sub) { return '<span class="stat"><b class="num">' + esc(String(n)) + '</b><span class="lab">' + esc(label) + (sub ? ' <em>' + esc(sub) + '</em>' : '') + '</span></span>'; };
     var gsub = gk.map(function (t) { return t + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ');
-    var html = big(gym, 'gym', gsub) + big(run, run === 1 ? 'run' : 'runs', km ? fmtKm(Math.round(km * 10) / 10) : '') + big(prot + '/' + food, 'protein days', '');
+    var html = big(gym + '/4', 'gym', gsub) + big(run, run === 1 ? 'run' : 'runs', km ? fmtKm(Math.round(km * 10) / 10) : '') + big(prot + '/' + food, 'protein days', '');
     var extra = [];
     if (cls) extra.push(cls + (cls === 1 ? ' class' : ' classes'));
     extra.push(st + (st === 1 ? ' day' : ' days') + ' logged in a row');
