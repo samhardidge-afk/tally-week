@@ -1242,14 +1242,6 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     var secs = Math.round(min * 60 / km);
     return Math.floor(secs / 60) + ':' + pad(secs % 60) + ' /km';
   }
-  function streakNow() {
-    var d = new Date(); d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    if (!has(days[keyOf(d)])) d = addDays(d, -1);
-    var n = 0;
-    while (has(days[keyOf(d)])) { n++; d = addDays(d, -1); }
-    return n;
-  }
-
   /* ---------- render ---------- */
   var rafId = 0;
   function scheduleRender() { if (rafId) return; rafId = requestAnimationFrame(function () { rafId = 0; render(); }); }
@@ -1278,7 +1270,6 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
       if (e.run) { run++; km += Number(e.run.km) || 0; }
       if (e.food) { food++; if (goalHit(e)) prot++; }
     }
-    var st = streakNow();
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
     var ICON = {
       gym: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
@@ -1292,8 +1283,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
       + big('food', prot + '/' + food, prot + ' of ' + food + ' food days hit your protein goal', '');
     var extra = [];
     if (cls) extra.push(cls + (cls === 1 ? ' class' : ' classes'));
-    extra.push(st + (st === 1 ? ' day' : ' days') + ' logged in a row');
-    html += '<span class="stat soft">' + esc(extra.join(' · ')) + '</span>';
+    if (extra.length) html += '<span class="stat soft">' + esc(extra.join(' · ')) + '</span>';
     $('#stats').innerHTML = html;
     var isNow = keyOf(weekStart) === keyOf(mondayOf(new Date()));
     var line = gym === 0 ? (isNow ? 'No gym yet this week.' : 'No gym this week.') : (gym === 1 ? 'One gym day' : gym + ' gym days') + (isNow ? ' so far.' : '.');
