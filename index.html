@@ -10,7 +10,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EBD9B4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1A16" media="(prefers-color-scheme: dark)">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Kev, the mascot: changes with what today holds */
+.kevrow { display: flex; align-items: center; gap: 10px; margin-bottom: -6px; }
+.kevrow .summary { margin-bottom: 0; }
+.kev { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 4px 6px rgba(60, 40, 15, 0.22)); transition: transform 0.2s ease; }
+.kev.pop { animation: kevPop 0.45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes kevPop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kev.pop { animation: none; } }
+:root[data-theme="dark"] .kev { filter: drop-shadow(0 0 1.5px rgba(255, 240, 215, 0.75)) drop-shadow(0 0 10px rgba(255, 220, 180, 0.18)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kev { filter: drop-shadow(0 0 1.5px rgba(255, 240, 215, 0.75)) drop-shadow(0 0 10px rgba(255, 220, 180, 0.18)); } }
+</style></head><body>
 <style>
 :root {
   /* Layout: header (week range, nav, save status) > four stat cards > seven day tiles (stacked rows on phones) > year-at-a-glance strip > patterns > backup.
@@ -628,7 +638,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     </nav>
   </header>
 
-  <p class="summary" id="summary" aria-live="polite"></p>
+  <div class="kevrow"><img class="kev" id="kev" src="kev-grumpy.png" width="64" height="64" alt=""><p class="summary" id="summary" aria-live="polite"></p></div>
   <section class="stats" id="stats" aria-label="This week at a glance"></section>
 
   <div class="notice" id="connect" hidden>
@@ -1174,6 +1184,25 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     else if (isNow && gym < 4) more = (4 - gym === 1 ? 'One more' : (4 - gym) + ' more') + ' makes four.';
     else if (gym >= 4) more = 'Four or more. Nice.';
     $('#summary').innerHTML = esc(line) + (more ? ' <span>' + esc(more) + '</span>' : '');
+    renderKev();
+  }
+  /* Kev's mood is about today, whatever week is on screen. First match wins. */
+  function kevMood() {
+    var now = new Date(), tk = keyOf(now), e = days[tk] || {};
+    if (e.gym && gymRun(tk) >= 4) return ['fire', 'Kev is on fire: four gym days in a row'];
+    if (e.gym || e.cls || e.run) return ['smug', 'Kev is smug: you trained today'];
+    if (e.rest) return ['asleep', 'Kev is asleep: rest day'];
+    if (goalHit(e)) return ['stuffed', 'Kev is stuffed: protein goal hit'];
+    if (Object.keys(days).length && !has(e) && !has(days[keyOf(addDays(now, -1))]) && !has(days[keyOf(addDays(now, -2))])) return ['neglected', 'Kev feels neglected: nothing logged for three days'];
+    return ['grumpy', 'Kev is grumpy: nothing logged yet today'];
+  }
+  var kevNow = '';
+  function renderKev() {
+    var m = kevMood(), img = $('#kev');
+    if (m[0] === kevNow) return;
+    var first = !kevNow; kevNow = m[0];
+    img.src = 'kev-' + m[0] + '.png'; img.alt = m[1]; img.title = m[1];
+    if (!first) { img.classList.remove('pop'); void img.offsetWidth; img.classList.add('pop'); }
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
