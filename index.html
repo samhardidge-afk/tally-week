@@ -392,7 +392,7 @@ h3 { font-weight: 700; }
 .wrap { gap: 18px; }
 
 /* glass panels */
-.stat, .yearbox, .month, .card, .notice, .sheet, .panel, .extras, .sync, .round, .pill, .chip, .opt span, .tog, .restbtn, .miss, .x, .f input, .f textarea, .connectform input, .day, .dock a {
+.stat, .yearbox, .month, .card, .notice, .sheet, .panel, .extras, .sync, .round, .pill, .chip, .opt span, .tog, .restbtn, .miss, .x, .f input, .f textarea, .connectform input, .day {
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
 :root[data-theme="dark"] .stat, :root[data-theme="dark"] .day { border-color: var(--line); }
@@ -491,9 +491,8 @@ h3 { font-weight: 700; }
 @media (max-width: 760px) { .nav { width: auto; flex: 1; min-width: 0; gap: 6px; } .range { min-width: 0; } .range span { white-space: nowrap; } .top:has(.sync.has-label) { flex-wrap: wrap; } .top:has(.sync.has-label) .nav { flex-basis: 100%; } #today { padding: 8px 12px; } }
 
 /* quick-log bar: phone only */
-.dock { display: none; }
 @media (max-width: 760px) {
-  body { padding-inline: 10px; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-inline: 10px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   .top { gap: 8px; }
   .brand h1 { font-size: 20px; }
   .nav { width: 100%; justify-content: space-between; }
@@ -511,10 +510,6 @@ h3 { font-weight: 700; }
   .tag { font-size: 10.5px; padding: 4px 3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; }
   .tag .tn { display: none; }
   .plus { display: none; }
-  .dock { display: flex; gap: 8px; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 15; }
-  .dock a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 9px; border-radius: 18px; text-decoration: none; color: var(--ink); font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--solid) 86%, transparent); box-shadow: var(--shadow), 0 8px 24px rgba(60,45,20,0.16); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); -webkit-tap-highlight-color: transparent; }
-  .dock a:active { transform: scale(0.96); }
-  .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* 1. glossy pastel pills, lit from the top, like the logo */
@@ -524,12 +519,6 @@ h3 { font-weight: 700; }
   --pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 4px rgba(90, 60, 20, 0.10), 0 3px 8px rgba(107, 74, 26, 0.18);
   --pill-press: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 2px 4px rgba(90, 60, 20, 0.16), 0 1px 2px rgba(107, 74, 26, 0.16);
 }
-.dock a { color: var(--on-color); border-color: rgba(255, 255, 255, 0.55); box-shadow: var(--pill-shadow), 0 8px 22px rgba(60, 45, 20, 0.16); transition: transform 0.1s ease, box-shadow 0.1s ease; }
-.dock a[href="#log-gym"] { background: linear-gradient(180deg, var(--gym-hi), var(--gym) 55%, var(--gym-lo)); }
-.dock a[href="#log-class"] { background: linear-gradient(180deg, var(--cls-hi), var(--cls) 55%, var(--cls-lo)); }
-.dock a[href="#log-run"] { background: linear-gradient(180deg, var(--run-hi), var(--run) 55%, var(--run-lo)); }
-.dock a[href="#log-food"] { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
-.dock a:active { transform: translateY(2px) scale(0.98); box-shadow: var(--pill-press); }
 
 /* 2. logged days as the same glossy pills */
 .tag[class*="k-"] { border-radius: 999px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: var(--pill-shadow); }
@@ -568,6 +557,25 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 :root[data-theme="dark"] .ycell:not(.filled) { background: rgba(255, 245, 225, 0.04); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ycell:not(.filled) { background: rgba(255, 245, 225, 0.04); } }
 .ycell.filled { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+
+/* softer colours (Sam 12:29): pale tints, flat, no gloss */
+.tag[class*="k-"], .prot, .filled .prot { box-shadow: none; border-color: transparent; color: var(--ink); }
+.tag.k-gym { background: color-mix(in srgb, var(--gym) 38%, var(--solid)); }
+.tag.k-cls { background: color-mix(in srgb, var(--cls) 38%, var(--solid)); }
+.tag.k-run { background: color-mix(in srgb, var(--run) 38%, var(--solid)); }
+.tag.k-food, .prot, .filled .prot { background: color-mix(in srgb, var(--food) 38%, var(--solid)); }
+.tag.k-rest { background: color-mix(in srgb, var(--rest) 38%, var(--solid)); }
+.tag.k-skip { background: color-mix(in srgb, var(--skip) 38%, var(--solid)); }
+.tag.k-proc { background: color-mix(in srgb, var(--proc) 38%, var(--solid)); }
+.tag.k-binge { background: color-mix(in srgb, var(--binge) 38%, var(--solid)); }
+.tog[aria-pressed="true"] { box-shadow: none; }
+.tog.gym[aria-pressed="true"] { background: color-mix(in srgb, var(--gym) 45%, var(--solid)); }
+.tog.cls[aria-pressed="true"] { background: color-mix(in srgb, var(--cls) 45%, var(--solid)); }
+.tog.run[aria-pressed="true"] { background: color-mix(in srgb, var(--run) 45%, var(--solid)); }
+.tog.food[aria-pressed="true"] { background: color-mix(in srgb, var(--food) 45%, var(--solid)); }
+.ycell.filled { box-shadow: none; opacity: 0.72; }
+.bar, .track > * { opacity: 0.7; }
+.tog[aria-pressed="true"] { color: var(--ink); }
 </style>
 
 <div class="wrap">
@@ -782,12 +790,6 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   </section>
 </div>
 
-<nav class="dock" aria-label="Log today">
-  <a href="#log-gym"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><span>Gym</span></a>
-  <a href="#log-class"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 11l5 2 5-2M9 20l3-7 3 7"/></svg><span>Class</span></a>
-  <a href="#log-run"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 2 3 3 1"/></svg><span>Run</span></a>
-  <a href="#log-food"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 7h3"/></svg><span>Food</span></a>
-</nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
