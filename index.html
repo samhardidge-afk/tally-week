@@ -325,6 +325,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
 
 .storewarn { flex-basis: 100%; color: var(--ink) !important; border-left: 4px solid var(--gym); padding-left: 10px; }
 .ownhelp { flex-basis: 100%; font-size: 14px; }
+#useOwn { order: -1; flex-basis: 100%; }
 .ownhelp a { color: var(--ink); }
 .connectform { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
 .connectform input { flex: 1 1 220px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); font-size: 16px; }
@@ -706,13 +707,13 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
       <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Your GitHub username" aria-label="GitHub username" hidden>
       <input id="ghToken" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Paste your key (github_pat_…)" aria-label="GitHub key">
       <button class="pill solid" type="submit">Connect</button>
-      <button class="pill" type="button" id="useOwn" hidden>Use my own log</button>
+      <button class="pill solid" type="button" id="useOwn" hidden>Use my own log</button>
       <button class="pill" type="button" id="notNow">Not now</button>
       <button class="pill" type="button" id="disconnect" hidden>Disconnect this device</button>
     </form>
   </div>
   <div class="notice" id="empty" hidden>
-    <p><strong>Nothing logged yet.</strong> Tap any day to add gym, a class, a run or food. The day fills with colour as you go, and the year strip below turns into your pattern.</p>
+    <p><strong>Nothing logged yet.</strong> Tap any day to add gym, a class, a run or food. The day fills with colour as you go, and the year view below turns into your pattern.</p>
   </div>
   <div class="notice" id="sampleBar" hidden>
     <p><strong>Sample entries are showing.</strong> They are not your data. Tap a sample day and change it to make it yours, or clear them all.</p>
@@ -1158,7 +1159,13 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
     if (own && site) g.own = true;
     try {
       var r = await api(g, '');
-      if (!r.ok) { toast(r.status === 404 || r.status === 401 ? "That key can't open " + owner + '/tally-week-data. Check the repository exists and the key picked it' : 'GitHub said ' + r.status); return; }
+      if (!r.ok) {
+        toast(r.status === 401 ? "GitHub didn't accept that key. Copy it again, the whole thing, starting github_pat_"
+          : r.status === 404 && !own && site ? "That key can't open " + owner + "\u2019s log. If you're not " + owner + ', tap Use my own log'
+          : r.status === 404 ? "That key can't open " + owner + '/tally-week-data. Check the username, that the repository is called tally-week-data, and that the key picked it'
+          : 'GitHub said ' + r.status);
+        return;
+      }
     } catch (e) { toast('Could not reach GitHub'); return; }
     gh = g;
     var kept = false;
