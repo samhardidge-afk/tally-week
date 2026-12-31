@@ -547,6 +547,10 @@ h3 { font-weight: 700; }
 .tog.food[aria-pressed="true"] { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
 .tog[aria-pressed="true"] { box-shadow: var(--pill-shadow); }
 @media (max-width: 760px) { .tag[class*="k-"] { padding: 4px 3px; } .prot, .filled .prot { padding: 3px 4px; } }
+
+/* 3. Apple's rounded font for dates, numbers and headings (built into iPhone and Mac); small text stays regular */
+:root { --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mhead h3, .barval { font-family: var(--font-round); }
 </style>
 
 <div class="wrap">
