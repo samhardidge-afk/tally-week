@@ -475,6 +475,21 @@ h3 { font-weight: 700; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .toast { border-radius: 14px; }
 
+
+/* header: no title or status words, just a small cloud icon for the save status */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.top { flex-wrap: nowrap; }
+.brand { flex: none; }
+.sync { width: 40px; height: 40px; padding: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.sync .ic { width: 22px; height: 22px; }
+.sync.has-label { width: auto; padding: 0 12px 0 9px; }
+.sync[data-state="account"] { color: var(--ink-soft); }
+.sync[data-state="error"], .sync[data-state="auth"] { color: var(--ink); border-color: var(--gym); box-shadow: var(--shadow), 0 0 0 2px var(--gym) inset; }
+.sync[data-state="error"] .ic, .sync[data-state="auth"] .ic { color: #B4513E; }
+@media (prefers-reduced-motion: no-preference) { .sync[data-state="saving"] .ic, .sync[data-state="connecting"] .ic { animation: syncPulse 1s ease-in-out infinite alternate; } }
+@keyframes syncPulse { from { opacity: 0.45; } to { opacity: 1; } }
+@media (max-width: 760px) { .nav { width: auto; flex: 1; min-width: 0; gap: 6px; } .range { min-width: 0; } .range span { white-space: nowrap; } .top:has(.sync.has-label) { flex-wrap: wrap; } .top:has(.sync.has-label) .nav { flex-basis: 100%; } #today { padding: 8px 12px; } }
+
 /* quick-log bar: phone only */
 .dock { display: none; }
 @media (max-width: 760px) {
@@ -506,8 +521,8 @@ h3 { font-weight: 700; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Tally Week</h1>
-      <button class="sync" id="sync" type="button" data-state="connecting">Connecting…</button>
+      <h1 class="sr">Tally Week</h1>
+      <button class="sync" id="sync" type="button" data-state="connecting" aria-label="Syncing">Syncing…</button>
     </div>
     <nav class="nav" aria-label="Week">
       <button class="round" id="prev" type="button" aria-label="Previous week">‹</button>
@@ -801,10 +816,18 @@ h3 { font-weight: 700; }
     auth: 'Token not working · Reconnect',
     error: 'Sync failed, saved on this device · Retry'
   };
+  /* the save status is one small cloud icon: quiet when saved, and it shows words only when something needs you */
+  var CLOUD = '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z"/>';
+  var SYNC_MARK = { account: '<path d="M9.5 13.6l1.9 1.9 3.6-3.8"/>', connecting: '<path d="M12 16v-4.5M10 13.4l2-2 2 2"/>', saving: '<path d="M12 16v-4.5M10 13.4l2-2 2 2"/>',
+    offline: '<path d="M4 4l16 16"/>', local: '<path d="M4 4l16 16"/>', auth: '<path d="M12 11v2.6M12 15.8v.01"/>', error: '<path d="M12 11v2.6M12 15.8v.01"/>' };
+  var SYNC_SHORT = { local: 'Not synced', auth: 'Reconnect', error: 'Sync failed · Retry' };
   function setSync(state) {
     var el = $('#sync');
     el.dataset.state = state;
-    el.textContent = SYNC_TEXT[state] || '';
+    var words = SYNC_TEXT[state] || '';
+    el.setAttribute('aria-label', words); el.title = words;
+    el.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + CLOUD + (SYNC_MARK[state] || '') + '</svg>' + (SYNC_SHORT[state] ? '<span>' + SYNC_SHORT[state] + '</span>' : '');
+    el.classList.toggle('has-label', !!SYNC_SHORT[state]);
   }
 
   /* ---------- sync: one data.json in your private GitHub repository ----------
@@ -1057,7 +1080,8 @@ h3 { font-weight: 700; }
     var isNow = keyOf(weekStart) === keyOf(mondayOf(new Date()));
     var line = gym === 0 ? (isNow ? 'No gym yet this week.' : 'No gym this week.') : (gym === 1 ? 'One gym day' : gym + ' gym days') + (isNow ? ' so far.' : '.');
     var more = '';
-    if (isNow && gym < 4) more = (4 - gym === 1 ? 'One more' : (4 - gym) + ' more') + ' makes four.';
+    if (isNow && gym === 0) more = 'Four is the goal.';
+    else if (isNow && gym < 4) more = (4 - gym === 1 ? 'One more' : (4 - gym) + ' more') + ' makes four.';
     else if (gym >= 4) more = 'Four or more. Nice.';
     $('#summary').innerHTML = esc(line) + (more ? ' <span>' + esc(more) + '</span>' : '');
   }
