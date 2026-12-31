@@ -27,16 +27,20 @@
 
 /* Kev's gear */
 .stats .gear { grid-column: 1 / -1; }
-.gear { display: grid; gap: 0; padding: 0 2px; container-type: inline-size; }
-.grow { display: flex; align-items: center; flex-wrap: nowrap; min-width: 0; }
-.gear .pp { border: 0; background: none; padding: 0; display: inline-grid; place-items: center; width: min(30px, 11.5cqw); height: 36px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; border-radius: 10px; box-shadow: none; transform: none; }
-.gear .pp svg { width: min(26px, 10.5cqw); height: min(26px, 10.5cqw); overflow: visible; }
-@media (min-width: 761px) { .gear .pp { width: 38px; height: 42px; } .gear .pp svg { width: 32px; height: 32px; } .gear .gnum { font-size: 16px; } }
+.gear { display: grid; gap: 0; padding: 0 2px; container-type: inline-size; --row: 44px; --pmax: 40px; }
+@media (min-width: 761px) { .gear { --row: 56px; --pmax: 54px; } }
+.grow { display: flex; align-items: center; flex-wrap: nowrap; min-width: 0; height: var(--row); }
+.gear .pp { border: 0; background: none; padding: 0; display: inline-grid; place-items: center; width: min(var(--pmax), calc((100cqw - var(--r1)) / var(--n1)), calc((100cqw - var(--r2)) / var(--n2)), calc((100cqw - var(--r3)) / var(--n3))); height: var(--row); flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; border-radius: 10px; box-shadow: none; transform: none; }
+.gear .pp svg { width: 84%; height: auto; aspect-ratio: 1; max-height: calc(var(--row) - 8px); overflow: visible; }
+.kevrow { position: relative; z-index: 3; }
+@media (max-width: 760px) { .kevrow .kev { margin-left: 10px; } }
+.kevside .stats { display: block; padding: 0; }
+.kev .kevart { position: absolute; left: -14.516%; top: -37.5%; width: 129.03%; height: 153.57%; pointer-events: none; }
 .gear .pp .b, .gear .pp .bd, .gear .pp .so, .gear .pp .bk { fill: color-mix(in srgb, var(--ink) 11%, transparent); }
 .gear .pp .h { stroke: color-mix(in srgb, var(--ink) 11%, transparent); fill: none; }
 .gear .pp .bo { stroke: color-mix(in srgb, var(--ink) 11%, transparent); }
 .gear .pp .la, .gear .pp .hl, .gear .pp .ln { stroke: none; }
-.gear .pp.on svg { filter: drop-shadow(0 2px 2px rgba(60,40,15,.25)); }
+.gear .pp.on { filter: drop-shadow(0 2px 2px rgba(60,40,15,.25)); }
 .gear .g-gym.on .b { fill: #33291f; } .gear .g-gym.on .h { stroke: #33291f; } .gear .g-gym.on .bd { fill: #EDB94F; } .gear .g-gym.on .eye { fill: #F5E9D0; }
 .gear .g-gym.on .brow, .gear .g-gym.on .mo { stroke: #F5E9D0; fill: none; } .gear .g-gym.on .mo { stroke-width: 1.1; stroke-linecap: round; }
 :root[data-theme="dark"] .gear .g-gym.on .b { fill: #4a3b2c; } :root[data-theme="dark"] .gear .g-gym.on .h { stroke: #6a5644; }
@@ -46,14 +50,14 @@
 .gear .g-run.on svg { animation: gJog 1.2s ease-in-out infinite alternate; }
 .gear .g-food.on .b { fill: #C9813E; } .gear .g-food.on .bo { stroke: #F5E9D0; } .gear .g-food.on .bk { fill: #F5E9D0; } .gear .g-food.on .hl { stroke: #E7A75F; }
 .gear .g-food.half .b { fill: rgba(201,129,62,.28); } .gear .g-food.half .bo { stroke: rgba(201,129,62,.4); } .gear .g-food.half .bk { fill: rgba(201,129,62,.4); }
-.gear .gnum { font: 700 14px var(--font-round); color: var(--ink-soft); margin-left: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.gear .gnum { font: 700 15px var(--font-round); color: var(--ink-soft); margin-left: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .gear.blaze .k-gym .gnum { color: #D2603F; font-size: 16px; }
 .gear .fire path { transform-box: fill-box; transform-origin: 50% 100%; }
 .gear .f1 { fill: #E8806E; animation: gF1 1.6s ease-in-out infinite alternate; }
 .gear .f2 { fill: #F2A44A; animation: gF2 1.3s ease-in-out infinite alternate; }
 .gear .f3 { fill: #FFE08A; animation: gF3 1.1s ease-in-out infinite alternate; }
 .gear .pp:nth-child(2n) .fire path { animation-delay: -.5s; } .gear .pp:nth-child(3n) .fire path { animation-delay: -.9s; }
-.gear.blaze .g-gym.on svg { filter: drop-shadow(0 0 4px rgba(242,140,60,.7)) drop-shadow(0 2px 2px rgba(60,40,15,.3)); }
+.gear.blaze .g-gym.on { filter: drop-shadow(0 0 4px rgba(242,140,60,.7)) drop-shadow(0 2px 2px rgba(60,40,15,.3)); }
 .gear.wave .g-gym.on svg { animation: gWave 3s ease-in-out infinite; }
 .gear.wave .g-gym.on:nth-child(2) svg { animation-delay: .12s; } .gear.wave .g-gym.on:nth-child(3) svg { animation-delay: .24s; } .gear.wave .g-gym.on:nth-child(4) svg { animation-delay: .36s; }
 .gear .g-gym.go svg { animation: gHop .6s cubic-bezier(.3,1.6,.5,1); }
@@ -1399,7 +1403,9 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
     var gsub = gk.map(function (t) { return t + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ');
     var kmTxt = km ? fmtKm(Math.round(km * 10) / 10) : '';
-    var html = '<div class="gear' + (gym > 4 ? ' blaze' : gym === 4 ? ' wave' : '') + '">'
+    /* one icon size for all three rows, as big as the busiest row allows */
+    var fit = '--n1:' + Math.max(4, gym) + ';--r1:' + (gym > 4 ? 26 : 0) + 'px;--n2:' + (Math.min(run, 5) + (run < 5 ? 1 : 0)) + ';--r2:' + ((run > 5 ? 34 : 0) + (kmTxt ? 10 + 9 * kmTxt.length : 0)) + 'px;--n3:' + Math.max(4, food + (food < 7 ? 1 : 0)) + ';--r3:0px';
+    var html = '<div class="gear' + (gym > 4 ? ' blaze' : gym === 4 ? ' wave' : '') + '" style="' + fit + '">'
       + gearRow('gym', gym + ' of 4 gym days' + (gsub ? ': ' + gsub : ''), gearGym(gym))
       + gearRow('run', run + (run === 1 ? ' run' : ' runs') + (kmTxt ? ', ' + kmTxt : ''), gearRun(run, kmTxt))
       + gearRow('food', prot + ' of ' + food + ' food days hit your protein goal', gearFood(food, prot))
@@ -1430,6 +1436,8 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
     if (m[0] === kevNow) return;
     var first = !kevNow; kevNow = m[0];
     var art = window.KEV_ART && window.KEV_ART[m[0]];
+    /* draw Kev in a roomier outer box so flames, Zs and tap moves never get clipped (inner viewBox unchanged, so pivots stay put) */
+    if (art) art = art.replace('<svg class="kevart" viewBox="-110 -90 620 560"', '<svg class="kevart" viewBox="-200 -300 800 860" overflow="visible" aria-hidden="true"><svg x="-110" y="-90" width="620" height="560" viewBox="-110 -90 620 560" overflow="visible"') + '</svg>';
     if (art) b.innerHTML = art; else b.innerHTML = '<img src="kev-' + m[0] + '.png" alt="" style="width:100%;height:100%">';
     b.className = 'kev m-' + m[0];
     b.setAttribute('aria-label', m[1] + '. Tap him.'); b.title = m[1];
