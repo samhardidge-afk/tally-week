@@ -729,6 +729,26 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
   .nav #today { min-height: 48px; padding: 0 14px; border-radius: 14px; }
   .nav { gap: 6px; }
 }
+
+/* stripped-back reports (Sam 13:47): three cards up front, the rest behind More reports; no Patterns/Backup headings */
+#patterns .skipgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#patterns .skipcol:nth-child(3) { display: none; }
+#patterns .skipcol .bars { min-height: 150px; max-height: 170px; }
+.wordsonly .skipcol:nth-child(-n+2), .wordsonly .cardhead .seg, .wordsonly > .insight { display: none; }
+.wordsonly .skipgrid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) { #patterns .skipgrid { grid-template-columns: minmax(0, 1fr); } }
+.cards:has(.lead) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.cards:has(.lead) .card.wide { grid-column: 1 / -1; }
+.more { margin-top: 12px; }
+.more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--solid); box-shadow: var(--raised); font-weight: 600; font-size: 14px; color: var(--ink-soft); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: "›"; font-size: 18px; transform: rotate(90deg); }
+.more[open] summary { box-shadow: var(--sunk); background: var(--sunk-bg); color: var(--ink); }
+.more[open] summary::after { transform: rotate(-90deg); }
+.more .cards { margin-top: 12px; }
+.backup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 4px 4px 0; }
+.backup p { flex: 1 1 260px; font-size: 13px; color: var(--ink-soft); margin: 0; }
+@media (max-width: 760px) { .cards:has(.lead) { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <div class="wrap">
@@ -803,16 +823,12 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
     </div>
   </section>
 
-  <section>
-    <div class="sectionhead">
-      <h2>Patterns</h2>
-      <p>Training day = gym, a class or a run.</p>
-    </div>
+  <section aria-label="Patterns">
     <div class="cards" id="patterns"></div>
+    <details class="more" id="moreReports"><summary>More reports</summary><div class="cards" id="patternsMore"></div></details>
   </section>
 
-  <section>
-    <div class="sectionhead"><h2>Backup</h2></div>
+  <section aria-label="Backup">
     <div class="backup">
       <p id="backupNote">Your log saves as you tap. A backup file is a second copy you keep yourself.</p>
       <button class="pill" type="button" id="exportBtn">Export backup</button>
@@ -1716,9 +1732,10 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
       (protN ? '<div class="kv"><span>Est. protein, average</span><b>~' + Math.round(protSum / protN) + ' g a day</b></div>' : '');
 
     $('#patterns').innerHTML =
+      '<article class="card lead"><h3>Training days per week</h3><p class="insight">' + esc(consInsight) + '</p>' + cons + '</article>' +
       '<article class="card"><h3>Weekday rhythm</h3><p class="insight">' + esc(rhythmInsight) + '</p>' + rhythm + '</article>' +
-      '<article class="card"><h3>Training days per week</h3><p class="insight">' + esc(consInsight) + '</p>' + cons + '</article>' +
-      '<article class="card"><h3>Last 30 days</h3>' + last30 + '</article>' + bodyCard() + skipCard();
+      skipCard();
+    $('#patternsMore').innerHTML = skipCard().replace('<h3>Why you didn&#39;t move</h3>', '<h3>In your words</h3>').replace('card wide', 'card wide wordsonly') + '<article class="card"><h3>Last 30 days</h3>' + last30 + '</article>' + bodyCard();
   }
 
   /* ---------- celebration ---------- */
