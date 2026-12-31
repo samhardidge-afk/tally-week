@@ -9,7 +9,7 @@ that only you can open.
 
 ## Just trying it
 
-Open **https://samhardidge-afk.github.io/tally-week/** and tap **Not now** on the sync box. Everything you log is
+Open **https://samhardidge-afk.github.io/tally-week/** and tap **Not now** on the sync box. (Its other buttons are for Sam's own log.) Everything you log is
 kept in that browser on that device only. Nothing is sent anywhere. To keep your days across devices, set up your own
 log below (your days on that device come with you).
 
@@ -43,7 +43,9 @@ The key can only read and write that one repository. It can't touch anything els
 ### 3. Connect the app
 
 1. Open **https://samhardidge-afk.github.io/tally-week/** on your phone in Safari.
-2. Tap **Share**, then **Add to Home Screen**, then **Add**. Open Tally Week from the Home Screen.
+2. Tap the **More** button (three dots) next to the address bar, then **Share**. Scroll down and tap
+   **Add to Home Screen** (if it isn't there, tap **Edit Actions** at the bottom and add it). Leave **Open as Web App**
+   on, tap **Add**, then open Tally Week from the Home Screen. On older iPhones the Share button is right in the bottom bar.
 3. In the sync box, tap **Use my own log**, type your GitHub username (not your email), paste the key and tap **Connect**.
 
 Do step 3 once in each place you use it: each Home Screen or Dock app keeps its own copy of the key.
