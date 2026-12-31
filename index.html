@@ -624,7 +624,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .restbtn.proc[aria-pressed="true"] { background: color-mix(in srgb, var(--proc) 45%, var(--solid)); }
 .chip.binge[aria-pressed="true"] { background: color-mix(in srgb, var(--binge) 40%, var(--solid)); color: var(--ink); }
 .chip.med[aria-pressed="true"] { background: color-mix(in srgb, var(--med) 40%, var(--solid)); color: var(--ink); }
-#skipChips .opt input:checked + span { color: var(--ink); }
+#skipChips .opt input:checked + span, .chips .opt input:checked + span { color: var(--ink); box-shadow: var(--sunk); border-color: transparent; transform: translateY(1px); }
 
 /* small labels and notes: no black blocks */
 .todaytag { background: var(--sunk-bg); color: var(--ink); box-shadow: var(--sunk); }
