@@ -662,6 +662,14 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .month.current { box-shadow: var(--shadow), 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent) inset; }
 .ycell.today { outline: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: 1px; }
 @media (max-width: 760px) { .sectionhead:has(.yseg) h2 { font-size: 17px; } .yseg .chip { padding: 0 9px; font-size: 12.5px; min-height: 30px; } }
+
+/* week numbers as icon + number (Sam 13:17) */
+.stat .sline { display: inline-flex; align-items: center; gap: 7px; }
+.stat .sline .ic { width: 22px; height: 22px; flex: none; stroke-width: 2; color: var(--ink-soft); }
+.stat.k-gym .sline .ic { color: color-mix(in srgb, var(--gym) 75%, var(--ink)); }
+.stat.k-run .sline .ic { color: color-mix(in srgb, var(--run) 70%, var(--ink)); }
+.stat.k-food .sline .ic { color: color-mix(in srgb, var(--food) 70%, var(--ink)); }
+@media (max-width: 760px) { .stat .sline .ic { width: 17px; height: 17px; } .stat .sline { gap: 4px; } .stats { column-gap: 8px; } .stat b.num { font-size: 24px; } .stat .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } }
 </style>
 
 <div class="wrap">
@@ -1272,9 +1280,16 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     }
     var st = streakNow();
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
-    var big = function (n, label, sub) { return '<span class="stat"><b class="num">' + esc(String(n)) + '</b><span class="lab">' + esc(label) + (sub ? ' <em>' + esc(sub) + '</em>' : '') + '</span></span>'; };
+    var ICON = {
+      gym: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+      run: '<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 2 3 3 1"/>',
+      food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 7h3"/>'
+    };
+    var big = function (kind, n, spoken, sub) { return '<span class="stat k-' + kind + '" role="img" aria-label="' + esc(spoken) + '" title="' + esc(spoken) + '"><span class="sline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICON[kind] + '</svg><b class="num">' + esc(String(n)) + '</b></span>' + (sub ? '<span class="lab">' + esc(sub) + '</span>' : '') + '</span>'; };
     var gsub = gk.map(function (t) { return t + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ');
-    var html = big(gym + '/4', 'gym', gsub) + big(run, run === 1 ? 'run' : 'runs', km ? fmtKm(Math.round(km * 10) / 10) : '') + big(prot + '/' + food, 'protein days', '');
+    var html = big('gym', gym + '/4', gym + ' of 4 gym days' + (gsub ? ': ' + gsub : ''), gsub)
+      + big('run', run, run + (run === 1 ? ' run' : ' runs') + (km ? ', ' + fmtKm(Math.round(km * 10) / 10) : ''), km ? fmtKm(Math.round(km * 10) / 10) : '')
+      + big('food', prot + '/' + food, prot + ' of ' + food + ' food days hit your protein goal', '');
     var extra = [];
     if (cls) extra.push(cls + (cls === 1 ? ' class' : ' classes'));
     extra.push(st + (st === 1 ? ' day' : ' days') + ' logged in a row');
