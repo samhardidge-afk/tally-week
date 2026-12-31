@@ -174,7 +174,7 @@ input, textarea { font: inherit; color: inherit; }
 .ymonths span { grid-row: 1; white-space: nowrap; line-height: 16px; }
 .ygrid { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; width: max-content; }
 .ycell.sm { width: 14px; height: 14px; aspect-ratio: auto; border-radius: 4px; font-size: 0; }
-#yearView { margin-left: auto; }
+#yearView { margin-left: 0; }
 .months.compact { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .compact .month { padding: 10px 10px 12px; gap: 6px; border-radius: 14px; }
 .compact .mhead h3 { font-size: 14px; }
@@ -652,6 +652,16 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .bars.many .labs .barlab:first-child { justify-content: flex-start; }
 .bars.many .labs .barlab:last-child { justify-content: flex-end; }
 @media (max-width: 760px) { .bars .plot, .bars .labs { gap: 4px; } }
+
+/* year header (Sam 13:15): heading and one segmented switch on the same line, both screens */
+.sectionhead:has(.yseg) { flex-wrap: nowrap; align-items: center; justify-content: flex-start; margin-bottom: 10px; }
+.yseg { flex: none; display: inline-flex; gap: 2px; padding: 3px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: inset 0 1px 2px rgba(60, 40, 15, 0.10); }
+.yseg .chip { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 11px; border: 0; background: transparent; box-shadow: none; transform: none; color: var(--ink-soft); }
+.yseg .chip[aria-pressed="true"] { background: var(--sunk-bg); color: var(--ink); box-shadow: var(--sunk); transform: none; }
+.yseg .chip:active { box-shadow: var(--sunk); }
+.month.current { box-shadow: var(--shadow), 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent) inset; }
+.ycell.today { outline: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: 1px; }
+@media (max-width: 760px) { .sectionhead:has(.yseg) h2 { font-size: 17px; } .yseg .chip { padding: 0 9px; font-size: 12.5px; min-height: 30px; } }
 </style>
 
 <div class="wrap">
@@ -698,11 +708,11 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 
   <section>
     <div class="sectionhead">
-      <h2>Year at a glance</h2>
-      <div class="seg" id="yearView" role="group" aria-label="Year view">
-        <button class="chip" type="button" data-yv="strip" aria-pressed="false">Strip</button>
-        <button class="chip" type="button" data-yv="compact" aria-pressed="true">Months</button>
-        <button class="chip" type="button" data-yv="detail" aria-pressed="false">Months + dates</button>
+      <h2 class="sr">Last 12 months</h2>
+      <div class="seg yseg" id="yearView" role="group" aria-label="How to show the last 12 months">
+        <button class="chip" type="button" data-yv="strip" aria-pressed="false" title="Every day in one long row">Year</button>
+        <button class="chip" type="button" data-yv="compact" aria-pressed="true" title="Small month grids">Months</button>
+        <button class="chip" type="button" data-yv="detail" aria-pressed="false" title="Month calendars with dates">Calendar</button>
       </div>
     </div>
     <div class="yearbox">
@@ -1376,7 +1386,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     var lastMonth = -1;
     for (var w = 0; w < 53; w++) {
       var mon = addDays(start, w * 7);
-      if (mon.getMonth() !== lastMonth && (w === 0 || mon.getDate() <= 7)) {
+      if (mon.getMonth() !== lastMonth && ((w === 0 && mon.getDate() <= 10) || (w > 0 && mon.getDate() <= 7))) {
         lastMonth = mon.getMonth();
         var s = el('span', '', fmtMonth.format(mon));
         s.style.gridColumn = (w + 1) + ' / span 3';
