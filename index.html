@@ -551,6 +551,15 @@ h3 { font-weight: 700; }
 /* 3. Apple's rounded font for dates, numbers and headings (built into iPhone and Mac); small text stays regular */
 :root { --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mhead h3, .barval { font-family: var(--font-round); }
+
+/* 4. three bigger, calmer numbers */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; padding: 2px 4px; }
+.stat { flex-direction: column; align-items: flex-start; gap: 0; }
+.stat b.num { font-size: 34px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat .lab { order: 0; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.stat .lab em { font-style: normal; opacity: 0.8; }
+.stat.soft { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; }
+@media (max-width: 760px) { .stat b.num { font-size: 28px; } .stat .lab { font-size: 12px; } }
 </style>
 
 <div class="wrap">
@@ -1104,13 +1113,13 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     }
     var st = streakNow();
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
-        var html = '';
-    var item = function (n, label) { return '<span class="stat"><b class="num">' + esc(String(n)) + '</b> ' + esc(label) + '</span>'; };
-    html += item(gym, 'gym') + (gk.length ? '<span class="stat soft">' + gk.map(function (t) { return esc(t) + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ') + '</span>' : '');
-    if (cls) html += item(cls, cls === 1 ? 'class' : 'classes');
-    html += item(run, run === 1 ? 'run' : 'runs') + (km ? '<span class="stat soft">' + esc(fmtKm(Math.round(km * 10) / 10)) + '</span>' : '');
-    html += item(prot + ' of ' + food, 'food days hit protein');
-    html += item(st, st === 1 ? 'day logged in a row' : 'days logged in a row');
+    var big = function (n, label, sub) { return '<span class="stat"><b class="num">' + esc(String(n)) + '</b><span class="lab">' + esc(label) + (sub ? ' <em>' + esc(sub) + '</em>' : '') + '</span></span>'; };
+    var gsub = gk.map(function (t) { return t + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ');
+    var html = big(gym, 'gym', gsub) + big(run, run === 1 ? 'run' : 'runs', km ? fmtKm(Math.round(km * 10) / 10) : '') + big(prot + '/' + food, 'protein days', '');
+    var extra = [];
+    if (cls) extra.push(cls + (cls === 1 ? ' class' : ' classes'));
+    extra.push(st + (st === 1 ? ' day' : ' days') + ' logged in a row');
+    html += '<span class="stat soft">' + esc(extra.join(' · ')) + '</span>';
     $('#stats').innerHTML = html;
     var isNow = keyOf(weekStart) === keyOf(mondayOf(new Date()));
     var line = gym === 0 ? (isNow ? 'No gym yet this week.' : 'No gym this week.') : (gym === 1 ? 'One gym day' : gym + ' gym days') + (isNow ? ' so far.' : '.');
