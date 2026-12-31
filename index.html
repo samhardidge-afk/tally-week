@@ -590,7 +590,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .tog.run[aria-pressed="true"] { background: color-mix(in srgb, var(--run) 45%, var(--solid)); }
 .tog.food[aria-pressed="true"] { background: color-mix(in srgb, var(--food) 45%, var(--solid)); }
 .ycell.filled { box-shadow: none; opacity: 0.72; }
-.bar, .track > * { opacity: 0.7; }
+.track > * { opacity: 0.7; }
 .tog[aria-pressed="true"] { color: var(--ink); }
 
 /* ===== One soft system everywhere (Sam 12:32: "exactly the vibe", 12:33: "as global as possible") =====
@@ -628,6 +628,26 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 .toast { background: var(--solid); color: var(--ink); box-shadow: var(--raised), 0 10px 30px rgba(60, 40, 15, 0.18); border: 1px solid rgba(255, 255, 255, 0.6); }
 .bar.on { background: color-mix(in srgb, var(--gym) 70%, var(--solid)); }
 @media (prefers-reduced-motion: reduce) { .chip, .opt span, .miss, .tog, .restbtn, .round, .pill, .x, .sync { transform: none !important; } }
+
+/* charts (Sam 12:59): one shared base line, labels on their own row, no "0" over empty days, chart fills its card */
+.card .bars, .bars { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 6px; height: auto; min-height: 170px; }
+.bars .plot { flex: 1; display: grid; gap: 6px; align-items: end; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); padding-bottom: 2px; min-height: 130px; }
+.bars .barcol { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.bars .bar { width: 100%; max-width: 30px; border-radius: 8px 8px 4px 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.bars .bar.zero { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: none; }
+.bars .bar.none { height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 14%, transparent) 0 3px, transparent 3px 6px); box-shadow: none; }
+.bars .bar.on { background: color-mix(in srgb, var(--gym) 60%, var(--solid)); }
+.bars .bar.run { background: color-mix(in srgb, var(--run) 65%, var(--solid)); }
+.bars .bar.skipbar { background: color-mix(in srgb, var(--skip) 70%, var(--solid)); }
+.bars .hl .bar.on, .bars .hl .bar.run { filter: saturate(1.25); }
+.bars .barval { font-size: 12px; font-weight: 600; color: var(--ink-soft); line-height: 1; }
+.bars .hl .barval { color: var(--ink); }
+.bars .labs { display: grid; gap: 6px; height: 14px; }
+.bars .barlab { font-size: 11px; color: var(--ink-soft); white-space: nowrap; text-align: center; overflow: visible; display: flex; justify-content: center; }
+.bars .barlab.hl { color: var(--ink); font-weight: 700; }
+.bars.many .labs .barlab:first-child { justify-content: flex-start; }
+.bars.many .labs .barlab:last-child { justify-content: flex-end; }
+@media (max-width: 760px) { .bars .plot, .bars .labs { gap: 4px; } }
 </style>
 
 <div class="wrap">
@@ -1392,10 +1412,16 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   }
   function bars(items, cls) {
     var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
-    return '<div class="bars">' + items.map(function (it) {
-      var h = it.value ? Math.max(6, Math.round(it.value / max * 100)) : 4;
-      return '<div class="barcol' + (it.hl ? ' hl' : '') + '" title="' + esc(it.title) + '"><span class="barval">' + it.value + '</span><span class="bar ' + (it.value ? cls : '') + '" style="height:' + h + 'px"></span><span class="barlab">' + esc(it.label) + '</span></div>';
-    }).join('') + '</div>';
+    var n = items.length, tmpl = 'grid-template-columns:repeat(' + n + ',minmax(0,1fr))';
+    var cols = items.map(function (it) {
+      var inner;
+      if (it.none) inner = '<span class="bar none"></span>';
+      else if (!it.value) inner = '<span class="bar zero"></span>';
+      else inner = '<span class="barval">' + it.value + '</span><span class="bar ' + cls + '" style="height:' + Math.max(8, Math.round(it.value / max * 100)) + '%"></span>';
+      return '<div class="barcol' + (it.hl ? ' hl' : '') + '" title="' + esc(it.title) + '">' + inner + '</div>';
+    }).join('');
+    var labs = items.map(function (it) { return '<span class="barlab' + (it.hl ? ' hl' : '') + '">' + esc(it.label) + '</span>'; }).join('');
+    return '<div class="bars' + (n > 7 ? ' many' : '') + '"><div class="plot" style="' + tmpl + '">' + cols + '</div><div class="labs" style="' + tmpl + '">' + labs + '</div></div>';
   }
   var skipRange = 90;
   var STOP = {};
@@ -1499,13 +1525,15 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     // weekday rhythm (12 weeks)
     var byDow = [0, 0, 0, 0, 0, 0, 0], total = 0, weekly = [];
     for (var w = 0; w < 12; w++) {
-      var cnt = 0;
+      var cnt = 0, logged = false;
       for (var r = 0; r < 7; r++) {
         var d = addDays(firstMon, w * 7 + r);
         if (d > now) continue;
-        if (isTrain(days[keyOf(d)])) { byDow[r]++; cnt++; total++; }
+        var de = days[keyOf(d)];
+        if (de && Object.keys(de).length) logged = true;
+        if (isTrain(de)) { byDow[r]++; cnt++; total++; }
       }
-      weekly.push({ label: fmtShort.format(addDays(firstMon, w * 7)), value: cnt, hl: w === 11 });
+      weekly.push({ label: fmtShort.format(addDays(firstMon, w * 7)), value: cnt, hl: w === 11, none: !logged && w !== 11 });
     }
     var topIdx = 0;
     byDow.forEach(function (v, i) { if (v > byDow[topIdx]) topIdx = i; });
@@ -1513,9 +1541,11 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     var rhythm = bars(byDow.map(function (v, i) { return { label: DOW[i], value: v, hl: total > 0 && i === topIdx, title: DOW_PLURAL[i] + ': ' + v + ' training days' }; }), 'on');
 
     var best = 0; weekly.forEach(function (x) { if (x.value > best) best = x.value; });
-    var avg = Math.round(total / 12 * 10) / 10;
-    var consInsight = total ? 'Average ' + avg + ' training days a week. Best week: ' + best + '.' : 'Weekly totals will build up here.';
-    var cons = bars(weekly.map(function (x, i) { return { label: i === 0 || i === 4 || i === 8 || x.hl ? x.label : '', value: x.value, hl: x.hl, title: 'Week of ' + x.label + ': ' + x.value + ' training days' }; }), 'run');
+    var loggedWeeks = weekly.filter(function (x) { return !x.none; }).length || 1;
+    var gaps = 12 - loggedWeeks;
+    var avg = Math.round(total / loggedWeeks * 10) / 10;
+    var consInsight = total ? 'Average ' + avg + ' training days a week. Best week: ' + best + (best === 1 ? ' day.' : ' days.') + (gaps ? ' Leaves out ' + (gaps === 1 ? 'one week' : gaps + ' weeks') + ' with nothing logged.' : '') : 'Weekly totals will build up here.';
+    var cons = bars(weekly.map(function (x, i) { return { label: i === 0 || i === 4 || i === 8 || x.hl ? x.label : '', value: x.value, hl: x.hl, none: x.none, title: 'Week of ' + x.label + ': ' + (x.none ? 'nothing logged' : x.value + ' training days') }; }), 'run');
 
     // last 30 days
     var types = {}, runs = 0, km = 0, foodDays = 0, protHit = 0, gymTotal = 0, clsTotal = 0, skipTotal = 0, procTotal = 0, protSum = 0, protN = 0;
