@@ -530,6 +530,23 @@ h3 { font-weight: 700; }
 .dock a[href="#log-run"] { background: linear-gradient(180deg, var(--run-hi), var(--run) 55%, var(--run-lo)); }
 .dock a[href="#log-food"] { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
 .dock a:active { transform: translateY(2px) scale(0.98); box-shadow: var(--pill-press); }
+
+/* 2. logged days as the same glossy pills */
+.tag[class*="k-"] { border-radius: 999px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: var(--pill-shadow); }
+.tag.k-gym { background: linear-gradient(180deg, var(--gym-hi), var(--gym) 55%, var(--gym-lo)); }
+.tag.k-cls { background: linear-gradient(180deg, var(--cls-hi), var(--cls) 55%, var(--cls-lo)); }
+.tag.k-run { background: linear-gradient(180deg, var(--run-hi), var(--run) 55%, var(--run-lo)); }
+.tag.k-food { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
+.tag.k-rest { background: linear-gradient(180deg, var(--rest-hi), var(--rest) 55%, var(--rest-lo)); }
+.tag.k-skip { background: linear-gradient(180deg, var(--skip-hi), var(--skip) 55%, var(--skip-lo)); }
+.tag.k-x { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.prot, .filled .prot { border-radius: 999px; padding: 3px 8px; background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); box-shadow: var(--pill-shadow); }
+.tog.gym[aria-pressed="true"] { background: linear-gradient(180deg, var(--gym-hi), var(--gym) 55%, var(--gym-lo)); }
+.tog.cls[aria-pressed="true"] { background: linear-gradient(180deg, var(--cls-hi), var(--cls) 55%, var(--cls-lo)); }
+.tog.run[aria-pressed="true"] { background: linear-gradient(180deg, var(--run-hi), var(--run) 55%, var(--run-lo)); }
+.tog.food[aria-pressed="true"] { background: linear-gradient(180deg, var(--food-hi), var(--food) 55%, var(--food-lo)); }
+.tog[aria-pressed="true"] { box-shadow: var(--pill-shadow); }
+@media (max-width: 760px) { .tag[class*="k-"] { padding: 4px 3px; } .prot, .filled .prot { padding: 3px 4px; } }
 </style>
 
 <div class="wrap">
