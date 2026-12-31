@@ -370,7 +370,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   </div>
   <div class="notice" id="empty" hidden>
     <p><strong>Nothing logged yet.</strong> Tap any day to add gym, a class, a run or food. The day fills with colour as you go, and the year strip below turns into your pattern.</p>
-    <button class="pill solid" type="button" id="loadSample">Fill with a sample week</button>
   </div>
   <div class="notice" id="sampleBar" hidden>
     <p><strong>Sample entries are showing.</strong> They are not your data. Tap a sample day and change it to make it yours, or clear them all.</p>
@@ -643,10 +642,12 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   /* ---------- sync: one data.json in your private GitHub repository ----------
      Every change is kept on this device first. Changed days are listed in `dirty` (kept across launches),
      and each sync reads the latest data.json, lays only those changed days over it, and writes it back. */
-  var GH_KEY = 'tallyweek.github', DIRTY_KEY = 'tallyweek.dirty';
+  var GH_KEY = 'tallyweek.github', DIRTY_KEY = 'tallyweek.dirty', SEEN_KEY = 'tallyweek.seen';
+  var seen = new Set(loadList(SEEN_KEY));   // days this device has seen in data.json: only those can be deleted from here
   var gh = loadGh(), remoteSha = null, editCount = 0, lastEdit = {};
   loadDirty().forEach(function (k) { dirty.add(k); });
   function loadGh() { try { var g = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); return g && g.token && g.owner ? g : null; } catch (e) { return null; } }
+  function loadList(key) { try { var d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function loadDirty() { try { var d = JSON.parse(localStorage.getItem(DIRTY_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
   function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify(Array.from(dirty))); } catch (e) {} }
   function defaultOwner() { var h = location.hostname; return /\.github\.io$/i.test(h) ? h.split('.')[0] : ''; }
@@ -659,6 +660,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   }
   function fromB64(b) { var bin = atob(String(b || '').replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
   function toB64(str) { var u = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); }
+  function real(o) { var out = {}; Object.keys(o).forEach(function (k) { if (o[k] && !o[k].ex) out[k] = o[k]; }); return out; }
   function sorted(o) { var out = {}; Object.keys(o).sort().forEach(function (k) { out[k] = o[k]; }); return out; }
   function AuthError() {}
   async function pull() {
@@ -681,13 +683,23 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     try {
       for (var tries = 0; tries < 4; tries++) {
         wanted = false;
-        var next = JSON.parse(JSON.stringify(await pull()));
-        dirty.forEach(function (k) { if (days[k]) next[k] = days[k]; else delete next[k]; });
+        var remote = await pull(), next = JSON.parse(JSON.stringify(remote));
+        /* lay this device's changed days over GitHub's copy. A day is removed there only if this device saw it there
+           and then cleared it, so a phone that never synced can't wipe days it never had. Sample days are never sent. */
+        dirty.forEach(function (k) {
+          var mine = days[k];
+          if (mine && !mine.ex) next[k] = mine;
+          else if (!mine && seen.has(k)) delete next[k];
+          else if (!mine) dirty.delete(k);
+        });
+        Object.keys(days).forEach(function (k) { if (days[k] && days[k].ex && !next[k]) next[k] = days[k]; });
+        Object.keys(remote).forEach(function (k) { seen.add(k); });
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen))); } catch (e) {}
         days = next; saveLocal(); scheduleRender();
         if (!dirty.size) break;
         setSync('saving');
         var sent = Array.from(dirty), mark = editCount;
-        var payload = JSON.stringify({ app: 'tally-week', v: 1, saved: new Date().toISOString(), days: sorted(days) }, null, 1);
+        var payload = JSON.stringify({ app: 'tally-week', v: 1, saved: new Date().toISOString(), days: sorted(real(days)) }, null, 1);
         var r = await api(gh, '/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Log ' + sent.slice(-3).join(', '), content: toB64(payload), sha: remoteSha || undefined }) });
         if (r.status === 409 || r.status === 422) continue;   // changed on another device meanwhile: read again and lay our days over it
         if (r.status === 401 || r.status === 403) throw new AuthError();
@@ -1401,7 +1413,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   $('#prev').addEventListener('click', function () { weekStart = addDays(weekStart, -7); scheduleRender(); });
   $('#next').addEventListener('click', function () { weekStart = addDays(weekStart, 7); scheduleRender(); });
   $('#today').addEventListener('click', function () { weekStart = mondayOf(new Date()); scheduleRender(); });
-  $('#loadSample').addEventListener('click', loadSample);
   $('#clearSample').addEventListener('click', clearSamples);
   $('#exportBtn').addEventListener('click', exportBackup);
   $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
