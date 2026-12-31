@@ -8,10 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tally Week">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EBD9B4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1A16" media="(prefers-color-scheme: dark)">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root {
   /* Layout: header (week range, nav, save status) > four stat cards > seven day tiles (stacked rows on phones) > year-at-a-glance strip > patterns > backup.
@@ -340,6 +339,168 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   .day, .tog, .chip { transition: transform 0.12s ease; }
   .day:active, .tog:active { transform: scale(0.98); }
 }
+
+/* ===== Arc-style look (2026-12-31): soft gradient + grain, frosted glass panels, ochre pastels, system font ===== */
+:root {
+  --bg: #EBD9B4;
+  --surface: rgba(255, 252, 245, 0.62);
+  --surface-2: rgba(43, 38, 32, 0.07);
+  --solid: #FBF6EC;
+  --ink: #2B2620;
+  --ink-soft: #625848;
+  --line: rgba(43, 38, 32, 0.12);
+  --gym: #E58C7A; --cls: #B9A6DE; --run: #8CC3B0; --food: #E3B65A; --rest: #A9BFE3; --skip: #C4B9A6;
+  --proc: #E3A6C2; --binge: #C9776A; --med: #7FB59F;
+  --on-color: #2B2620;
+  --focus: #6A5ACD;
+  --veil: rgba(60, 45, 20, 0.28);
+  --glow: rgba(255, 255, 255, 0.7);
+  --shadow: 0 1px 0 var(--glow) inset, 0 10px 30px rgba(80, 55, 20, 0.12);
+  --g1: #F3DFB0; --g2: #EFC9BD; --g3: #D3CCEA;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1E1A16; --surface: rgba(40, 34, 28, 0.62); --surface-2: rgba(255, 245, 225, 0.08); --solid: #2A241E;
+    --ink: #F3ECDF; --ink-soft: #BDB2A0; --line: rgba(255, 245, 225, 0.12);
+    --glow: rgba(255, 255, 255, 0.08); --shadow: 0 1px 0 var(--glow) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+    --g1: #3A2E1E; --g2: #3B2627; --g3: #27253A; --veil: rgba(0, 0, 0, 0.5); --focus: #B9A6DE;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1E1A16; --surface: rgba(40, 34, 28, 0.62); --surface-2: rgba(255, 245, 225, 0.08); --solid: #2A241E;
+  --ink: #F3ECDF; --ink-soft: #BDB2A0; --line: rgba(255, 245, 225, 0.12);
+  --glow: rgba(255, 255, 255, 0.08); --shadow: 0 1px 0 var(--glow) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  --g1: #3A2E1E; --g2: #3B2627; --g3: #27253A; --veil: rgba(0, 0, 0, 0.5); --focus: #B9A6DE;
+}
+html { background: var(--bg); }
+body { background: transparent; font-size: 15px; -webkit-font-smoothing: antialiased; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--bg);
+  background-image: url(grain.png),
+    radial-gradient(80% 60% at 10% 0%, var(--g1) 0%, transparent 60%),
+    radial-gradient(70% 60% at 100% 20%, var(--g2) 0%, transparent 60%),
+    radial-gradient(80% 70% at 60% 100%, var(--g3) 0%, transparent 65%);
+  background-size: 256px 256px, auto, auto, auto;
+}
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: 22px; }
+h2 { font-size: 19px; font-weight: 700; }
+h3 { font-weight: 700; }
+.wrap { gap: 18px; }
+
+/* glass panels */
+.stat, .yearbox, .month, .card, .notice, .sheet, .panel, .extras, .sync, .round, .pill, .chip, .opt span, .tog, .restbtn, .miss, .x, .f input, .f textarea, .connectform input, .day, .dock a {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+:root[data-theme="dark"] .stat, :root[data-theme="dark"] .day { border-color: var(--line); }
+.yearbox, .month, .card, .notice, .day {
+  background: var(--surface); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15);
+}
+.month, .card, .yearbox, .notice { border-radius: 20px; }
+.notice { border-style: solid; }
+.month.current { border-color: rgba(255, 255, 255, 0.9); box-shadow: var(--shadow), 0 0 0 2px var(--ink) inset; }
+.round, .pill, .sync, .x { background: var(--surface); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.round { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+.pill { border-radius: 12px; min-height: 40px; padding: 8px 14px; font-weight: 600; }
+.pill.solid { background: var(--ink); color: var(--solid); border-color: transparent; }
+.range { font-family: var(--font-body); font-weight: 700; font-size: 17px; min-width: 120px; }
+.range small { letter-spacing: 0.02em; font-size: 12px; }
+.sync { border-radius: 10px; font-size: 12px; padding: 3px 9px; }
+
+/* one plain sentence, then a slim line of numbers instead of four cards */
+.summary { font-size: 16px; line-height: 1.35; padding: 0 4px; margin-bottom: -6px; }
+.summary span { color: var(--ink-soft); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0 4px; }
+.stat { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; flex-direction: row; align-items: baseline; gap: 6px; }
+.stat { font-size: 13.5px; color: var(--ink-soft); }
+.stat b { color: var(--ink); font-size: 15px; }
+.stat.soft { margin-left: -14px; }
+.stat .big small { font-size: 13px; font-weight: 500; }
+.stat .lab { font-size: 13px; font-weight: 500; order: 1; }
+.stat .lab .dot { display: none; }
+.stat .gtypes { order: 2; font-weight: 500; color: var(--ink-soft); font-size: 13px; }
+
+/* week: one glass panel, seven columns, today lifted out */
+.week { gap: 6px; padding: 8px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.5); -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15); }
+.week .day, .week .day.filled { background: transparent !important; border-color: transparent; box-shadow: none; color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 14px; min-height: 300px; padding: 12px 8px; gap: 8px; }
+.week .day:hover { background: rgba(255, 255, 255, 0.28) !important; }
+.week .day.today { background: rgba(255, 255, 255, 0.82) !important; box-shadow: 0 4px 14px rgba(80, 55, 20, 0.10), 0 1px 0 #fff inset; }
+:root[data-theme="dark"] .week .day.today { background: rgba(255, 245, 225, 0.10) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .week .day.today { background: rgba(255, 245, 225, 0.10) !important; } :root:not([data-theme="light"]) .week .day:hover { background: rgba(255,245,225,0.05) !important; } }
+.week .day.future:not(.filled) { opacity: 1; }
+.week .day.future .dnum { color: var(--ink-soft); }
+.dhead { gap: 0; }
+.dow { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ink-soft); }
+.dnum { font-family: var(--font-body); font-weight: 700; font-size: 26px; }
+.todaytag { display: none; }
+.drow { gap: 6px; }
+.prot, .filled .prot { font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: var(--food); color: var(--on-color); }
+.prot.hit { box-shadow: none; }
+.tags { gap: 5px; }
+.tag { font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 6px 8px; background: var(--surface-2); color: var(--ink); box-shadow: 0 1px 0 rgba(255,255,255,0.45) inset, 0 1px 2px rgba(80,55,20,0.08); }
+.tag.k-gym { background: var(--gym); color: var(--on-color); }
+.tag.k-cls { background: var(--cls); color: var(--on-color); }
+.tag.k-run { background: var(--run); color: var(--on-color); }
+.tag.k-food { background: var(--food); color: var(--on-color); }
+.tag.k-binge { background: var(--binge); color: #fff; }
+.tag.k-rest { background: var(--rest); color: var(--on-color); }
+.tag.k-skip { background: var(--skip); color: var(--on-color); }
+.tag.k-proc { background: var(--proc); color: var(--on-color); }
+.tag .tn { display: block; font-weight: 500; opacity: 0.8; margin-top: 1px; }
+.plus { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+
+/* year cells and bars sit softer */
+.ycell { border-radius: 6px; background: var(--surface-2); }
+.ycell.sm, .compact .ycell { border-radius: 3px; }
+.bar { border-radius: 6px; }
+.chip { border-radius: 10px; background: var(--surface); }
+.chip[aria-pressed="true"], .opt input:checked + span { background: var(--ink); color: var(--solid); border-color: transparent; }
+.opt span { border-radius: 10px; background: var(--surface); }
+
+/* editor sheet: frosted */
+.sheet { background: var(--solid); border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px rgba(60, 45, 20, 0.18); }
+@media (min-width: 700px) { .sheet { border-radius: 26px; } }
+.x { border-radius: 12px; }
+.tog { border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); padding: 14px 8px 12px; }
+.tog .tname { font-family: var(--font-body); font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 7px; }
+.tog[aria-pressed="true"] { border-color: transparent; }
+.restbtn, .miss { border-radius: 12px; background: var(--surface); }
+.panel { background: var(--surface-2); border-color: transparent; border-radius: 18px; }
+.extras { border-radius: 18px; border-color: var(--line); }
+.f input, .f textarea, .connectform input { border-radius: 12px; background: var(--solid); border-color: var(--line); }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.toast { border-radius: 14px; }
+
+/* quick-log bar: phone only */
+.dock { display: none; }
+@media (max-width: 760px) {
+  body { padding-inline: 10px; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  .top { gap: 8px; }
+  .brand h1 { font-size: 20px; }
+  .nav { width: 100%; justify-content: space-between; }
+  .range { flex: 1; }
+  .stats { grid-template-columns: none; }
+  /* keep seven columns side by side on the phone */
+  .week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 6px 4px; }
+  .week .day, .week .day.filled { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 220px; padding: 8px 2px; gap: 5px; }
+  .dhead { min-width: 0; align-items: center; }
+  .dow { font-size: 11px; }
+  .dnum { font-size: 19px; }
+  .drow { flex-direction: column; gap: 4px; }
+  .prot, .filled .prot { font-size: 10px; padding: 3px 3px; }
+  .tags { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+  .tag { font-size: 10.5px; padding: 4px 3px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; }
+  .tag .tn { display: none; }
+  .plus { display: none; }
+  .dock { display: flex; gap: 8px; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 15; }
+  .dock a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 9px; border-radius: 18px; text-decoration: none; color: var(--ink); font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--solid) 86%, transparent); box-shadow: var(--shadow), 0 8px 24px rgba(60,45,20,0.16); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); -webkit-tap-highlight-color: transparent; }
+  .dock a:active { transform: scale(0.96); }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 
 <div class="wrap">
@@ -356,6 +517,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     </nav>
   </header>
 
+  <p class="summary" id="summary" aria-live="polite"></p>
   <section class="stats" id="stats" aria-label="This week at a glance"></section>
 
   <div class="notice" id="connect" hidden>
@@ -441,22 +603,22 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     </div>
 
     <div class="toggles">
-      <button class="tog gym" id="tGym" type="button" aria-pressed="false"><span class="tname">🏋️ Gym</span><span class="tstate">Add</span></button>
-      <button class="tog cls" id="tCls" type="button" aria-pressed="false"><span class="tname">🧘 Class</span><span class="tstate">Add</span></button>
-      <button class="tog run" id="tRun" type="button" aria-pressed="false"><span class="tname">🏃 Run</span><span class="tstate">Add</span></button>
-      <button class="tog food" id="tFood" type="button" aria-pressed="false"><span class="tname">🍽️ Food</span><span class="tstate">Add</span></button>
+      <button class="tog gym" id="tGym" type="button" aria-pressed="false"><span class="tname"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Gym</span><span class="tstate">Add</span></button>
+      <button class="tog cls" id="tCls" type="button" aria-pressed="false"><span class="tname"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 11l5 2 5-2M9 20l3-7 3 7"/></svg>Class</span><span class="tstate">Add</span></button>
+      <button class="tog run" id="tRun" type="button" aria-pressed="false"><span class="tname"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 2 3 3 1"/></svg>Run</span><span class="tstate">Add</span></button>
+      <button class="tog food" id="tFood" type="button" aria-pressed="false"><span class="tname"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 7h3"/></svg>Food</span><span class="tstate">Add</span></button>
     </div>
     <div class="restrow">
-      <button class="restbtn" id="tRest" type="button" aria-pressed="false">😴 Rest day</button>
-      <button class="restbtn skip" id="tSkip" type="button" aria-pressed="false">🫠 Didn't exercise</button>
-      <button class="restbtn proc" id="tProc" type="button" aria-pressed="false">🐌 Procrastinated</button>
+      <button class="restbtn" id="tRest" type="button" aria-pressed="false">Rest day</button>
+      <button class="restbtn skip" id="tSkip" type="button" aria-pressed="false">Didn't exercise</button>
+      <button class="restbtn proc" id="tProc" type="button" aria-pressed="false">Procrastinated</button>
     </div>
 
     <div class="extras">
       <div class="xrow" role="group" aria-label="Medication taken">
         <span class="xlab">Meds</span>
-        <button class="chip med" type="button" data-med="ma" aria-pressed="false">💊 Med A</button>
-        <button class="chip med" type="button" data-med="mb" aria-pressed="false">💊 Med B</button>
+        <button class="chip med" type="button" data-med="ma" aria-pressed="false">Med A</button>
+        <button class="chip med" type="button" data-med="mb" aria-pressed="false">Med B</button>
       </div>
       <div class="xrow" id="cafRow" role="group" aria-label="Caffeine, tap once per drink">
         <span class="xlab">Caffeine</span>
@@ -540,7 +702,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
         <textarea id="foodWhat" rows="2" placeholder="Protein shake, fruit, anything else…"></textarea>
       </label>
       <div class="chips"><button class="chip" id="proteinBtn" type="button" aria-pressed="false">Protein goal hit (120 g)</button>
-        <button class="chip binge" id="bingeBtn" type="button" aria-pressed="false">🍫 Binge</button></div>
+        <button class="chip binge" id="bingeBtn" type="button" aria-pressed="false">Binge</button></div>
       <label class="f" for="bingeNote" id="bingeWrap" hidden>What happened
         <input id="bingeNote" type="text" placeholder="Chips, chocolate, a drink. Wiped out after work…" autocomplete="off">
       </label>
@@ -553,6 +715,12 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   </section>
 </div>
 
+<nav class="dock" aria-label="Log today">
+  <a href="#log-gym"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><span>Gym</span></a>
+  <a href="#log-class"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 11l5 2 5-2M9 20l3-7 3 7"/></svg><span>Class</span></a>
+  <a href="#log-run"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 2 3 3 1"/></svg><span>Run</span></a>
+  <a href="#log-food"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 7h3"/></svg><span>Food</span></a>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -570,7 +738,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   var isTrain = function (e) { return !!(e && (e.gym || e.cls || e.run)); };
 
   /* rough averages per drink, in mg */
-  var CAF = [['tea', '🍵 Green tea', 30], ['latte', '🥛 Latte', 130], ['v60', '☕ V60 filter', 130], ['esp', '⚡ Espresso shot', 65]];
+  var CAF = [['tea', 'Green tea', 30], ['latte', 'Latte', 130], ['v60', 'V60 filter', 130], ['esp', 'Espresso shot', 65]];
   var MEDS = [['ma', 'Med A'], ['mb', 'Med B']];
   function hasMeds(e) { return !!(e && e.meds && (e.meds.ma || e.meds.mb)); }
   function cafMg(e) { var c = e && e.caf, n = 0; if (c) CAF.forEach(function (x) { n += (Number(c[x[0]]) || 0) * x[2]; }); return n; }
@@ -810,7 +978,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
   function tagsFor(e, inWeek) {
     var t = [];
     if (e.gym) t.push('Gym · ' + (gymTypes(e).join(' + ') || 'pick a type') + (e.gym.note ? ' · ' + short(e.gym.note) : ''));
-    if (e.cls) t.push((e.cls.name ? '🧘 ' + e.cls.name : 'Class') + (e.cls.time ? ' · ' + e.cls.time : ''));
+    if (e.cls) t.push((e.cls.name || 'Class') + (e.cls.time ? ' · ' + e.cls.time : ''));
     if (e.run) t.push('Run' + (e.run.km ? ' · ' + fmtKm(e.run.km) : ''));
     if (e.food) { var pg = protTotal(e); var ms = missed(e); t.push('Ate' + (pg && !inWeek ? ' · ~' + pg + ' g protein' : '') + (goalHit(e) && !inWeek ? ' · goal hit' : '') + (ms.length ? ' · missed ' + ms.join(', ') : '')); if (binged(e)) t.push('Binge' + (e.food.binge.note ? ' · ' + short(e.food.binge.note) : '')); }
     if (e.rest && !e.gym && !e.cls && !e.run) t.push('Rest');
@@ -820,6 +988,20 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     var mg = cafMg(e); if (mg) xs.push('~' + mg + ' mg caffeine');
     if (xs.length) t.push(xs.join(' · '));
     return t;
+  }
+  /* week view chips: [kind, label, small note] so each gets its own colour */
+  function chipsFor(e) {
+    var c = [];
+    if (e.gym) c.push(['gym', gymTypes(e).join(' + ') || 'Gym', e.gym.note ? short(e.gym.note) : '']);
+    if (e.cls) c.push(['cls', e.cls.name || 'Class', e.cls.time || '']);
+    if (e.run) c.push(['run', e.run.km ? fmtKm(e.run.km) : 'Run']);
+    if (e.food && !protTotal(e) && !goalHit(e)) c.push(['food', 'Ate']);
+    if (binged(e)) c.push(['binge', 'Binge']);
+    if (e.rest && !e.gym && !e.cls && !e.run) c.push(['rest', 'Rest']);
+    if (e.skip && !e.gym && !e.cls && !e.run) c.push([e.skip.proc ? 'proc' : 'skip', e.skip.proc ? 'Procrastinated' : 'Skipped']);
+    if (hasMeds(e)) c.push(['x', 'Meds']);
+    var mg = cafMg(e); if (mg) c.push(['x', mg + ' mg']);
+    return c;
   }
   function paceOf(km, min) {
     if (!(km > 0) || !(min > 0)) return '';
@@ -864,13 +1046,20 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     }
     var st = streakNow();
     var gk = Object.keys(gtypes).sort(function (a, b) { return TYPES.indexOf(a) - TYPES.indexOf(b); });
-    var gymLine = gk.length ? '<span class="gtypes">' + gk.map(function (t) { return esc(t) + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ') + '</span>' : '';
-    var html = '';
-    html += '<div class="stat"><span class="lab"><i class="dot gym"></i>Gym sessions</span><span class="big">' + gym + (gym >= 4 ? ' 💪' : '') + (cls ? '<small>+ ' + cls + (cls === 1 ? ' class' : ' classes') + '</small>' : '') + '</span>' + gymLine + '</div>';
-    html += '<div class="stat"><span class="lab"><i class="dot run"></i>Runs</span><span class="big">' + run + (km ? '<small>' + esc(fmtKm(Math.round(km * 10) / 10)) + '</small>' : '') + '</span></div>';
-    html += '<div class="stat"><span class="lab"><i class="dot food"></i>Protein goal</span><span class="big">' + prot + '<small>of ' + food + ' food days</small></span></div>';
-    html += '<div class="stat"><span class="lab"><i class="dot"></i>Days logged in a row</span><span class="big">' + st + (st >= 4 ? ' 🔥' : '') + '</span></div>';
+        var html = '';
+    var item = function (n, label) { return '<span class="stat"><b class="num">' + esc(String(n)) + '</b> ' + esc(label) + '</span>'; };
+    html += item(gym, 'gym') + (gk.length ? '<span class="stat soft">' + gk.map(function (t) { return esc(t) + (gtypes[t] > 1 ? ' ×' + gtypes[t] : ''); }).join(' · ') + '</span>' : '');
+    if (cls) html += item(cls, cls === 1 ? 'class' : 'classes');
+    html += item(run, run === 1 ? 'run' : 'runs') + (km ? '<span class="stat soft">' + esc(fmtKm(Math.round(km * 10) / 10)) + '</span>' : '');
+    html += item(prot + ' of ' + food, 'food days hit protein');
+    html += item(st, st === 1 ? 'day logged in a row' : 'days logged in a row');
     $('#stats').innerHTML = html;
+    var isNow = keyOf(weekStart) === keyOf(mondayOf(new Date()));
+    var line = gym === 0 ? (isNow ? 'No gym yet this week.' : 'No gym this week.') : (gym === 1 ? 'One gym day' : gym + ' gym days') + (isNow ? ' so far.' : '.');
+    var more = '';
+    if (isNow && gym < 4) more = (4 - gym === 1 ? 'One more' : (4 - gym) + ' more') + ' makes four.';
+    else if (gym >= 4) more = 'Four or more. Nice.';
+    $('#summary').innerHTML = esc(line) + (more ? ' <span>' + esc(more) + '</span>' : '');
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -891,7 +1080,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
       if (fill) { b.classList.add('filled'); b.style.background = fill; }
       if (k === todayKey) b.classList.add('today');
       if (k > todayKey) b.classList.add('future');
-      var tags = tagsFor(e, true);
+      var tags = tagsFor(e, true), chips = chipsFor(e);
       b.setAttribute('aria-label', fmtLong.format(d) + ': ' + (tags.length ? tagsFor(e).join(', ') : 'nothing logged'));
       var head = el('span', 'dhead');
       var dow = el('span', 'dow', DOW[i]);
@@ -901,13 +1090,13 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
       drow.appendChild(el('span', 'dnum', String(d.getDate())));
       var pg = protTotal(e);
       if (e.food && (pg || goalHit(e))) {
-        var pb = el('span', 'prot' + (goalHit(e) ? ' hit' : ''), '🥩 ' + (pg ? pg + ' g' : 'goal') + (goalHit(e) ? ' ✓' : ''));
+        var pb = el('span', 'prot' + (goalHit(e) ? ' hit' : ''), (pg ? pg + ' g' : 'goal') + (goalHit(e) ? ' ✓' : ''));
         drow.appendChild(pb);
       }
       head.appendChild(drow);
       b.appendChild(head);
       var box = el('span', 'tags');
-      if (tags.length) tags.forEach(function (t) { box.appendChild(el('span', 'tag', t)); });
+      if (chips.length) chips.forEach(function (c) { var t = el('span', 'tag k-' + c[0], c[1]); if (c[2]) t.appendChild(el('span', 'tn', c[2])); box.appendChild(t); });
       else box.appendChild(el('span', 'plus', 'Tap to log'));
       b.appendChild(box);
       root.appendChild(b);
