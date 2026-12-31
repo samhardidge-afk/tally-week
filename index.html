@@ -1350,7 +1350,7 @@ button, a, input, label, select, textarea { touch-action: manipulation; -webkit-
     var o = '';
     for (var i = 0; i < food; i++) o += gearPip('food', i < prot ? 'on' : 'half', GEAR.food());
     if (food < 7) o += gearPip('food', 'off', GEAR.food());
-    return o + (food ? '<span class="gnum">' + prot + '/' + food + '</span>' : '');
+    return o;
   }
   $('#stats').addEventListener('click', function (ev) {
     var p = ev.target.closest('.pp[data-k]');
