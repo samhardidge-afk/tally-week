@@ -719,6 +719,7 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
     $('#ghOwner').hidden = !!defaultOwner();
     $('#disconnect').hidden = !gh;
     if (gh && !defaultOwner()) $('#ghOwner').value = gh.owner;
+    renderNotices();
   }
   $('#connectForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
