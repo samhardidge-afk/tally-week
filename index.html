@@ -293,6 +293,10 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
 .chip.binge[aria-pressed="true"] { background: var(--binge); border-color: var(--binge); color: #fff; }
 .extras { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; }
 .xrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.medchips { display: contents; }
+.medform { display: flex; gap: 8px; margin: 2px 0 6px 78px; }
+.medform input { flex: 1; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--solid); font-size: 16px; color: var(--ink); }
+@media (max-width: 420px) { .medform { margin-left: 0; } }
 .xlab { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); width: 72px; flex: none; }
 .chip.med[aria-pressed="true"] { background: var(--med); border-color: var(--med); color: var(--on-color); }
 .chip .ct { font-variant-numeric: tabular-nums; margin-left: 4px; }
@@ -316,6 +320,8 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font
 @media (prefers-reduced-motion: reduce) { .boom .big, .boom .bit, .boom .msg { animation-duration: 0.01s; } .boom .bit { display: none; } }
 
 .storewarn { flex-basis: 100%; color: var(--ink) !important; border-left: 4px solid var(--gym); padding-left: 10px; }
+.ownhelp { flex-basis: 100%; font-size: 14px; }
+.ownhelp a { color: var(--ink); }
 .connectform { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
 .connectform input { flex: 1 1 220px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); font-size: 16px; }
 
@@ -642,12 +648,15 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   <section class="stats" id="stats" aria-label="This week at a glance"></section>
 
   <div class="notice" id="connect" hidden>
-    <p><strong>Sync this device.</strong> Paste your GitHub token once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer. Until then it saves on this device only.</p>
+    <p><strong>Sync this device.</strong> <span id="connectWhere">Paste your GitHub key once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer.</span> Until then it saves on this device only.</p>
+    <p class="ownhelp" id="ownHelp" hidden>Keep your own log: <a id="makeRepo" href="https://github.com/new?name=tally-week-data&amp;visibility=private&amp;owner=%40me&amp;description=My+Tally+Week+log" target="_blank" rel="noopener">1. make your private log</a> · <a id="makeKey" href="https://github.com/settings/personal-access-tokens/new?name=Tally+Week&amp;description=Lets+Tally+Week+read+and+write+my+tally-week-data+log&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">2. make a key</a> (pick Only select repositories, then tally-week-data) · 3. type your username and paste the key here. <a href="https://github.com/samhardidge-afk/tally-week#use-it-yourself" target="_blank" rel="noopener">Step-by-step guide</a></p>
     <p class="storewarn" id="storeWarn" hidden><strong>This window can't keep anything.</strong> It wipes the key and any days logged here when it closes. In Safari, open Settings, Privacy, and turn off Block all cookies, and make sure this isn't a Private window. Your password manager can still fill the key in one tap.</p>
     <form id="connectForm" class="connectform" action="#" method="post">
-      <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="GitHub username" aria-label="GitHub username" hidden>
-      <input id="ghToken" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Paste your token (github_pat_…)" aria-label="GitHub token">
+      <input id="ghOwner" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Your GitHub username" aria-label="GitHub username" hidden>
+      <input id="ghToken" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Paste your key (github_pat_…)" aria-label="GitHub key">
       <button class="pill solid" type="submit">Connect</button>
+      <button class="pill" type="button" id="useOwn" hidden>Use my own log</button>
+      <button class="pill" type="button" id="notNow">Not now</button>
       <button class="pill" type="button" id="disconnect" hidden>Disconnect this device</button>
     </form>
   </div>
@@ -738,9 +747,13 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     <div class="extras">
       <div class="xrow" role="group" aria-label="Medication taken">
         <span class="xlab">Meds</span>
-        <button class="chip med" type="button" data-med="ma" aria-pressed="false">Med A</button>
-        <button class="chip med" type="button" data-med="mb" aria-pressed="false">Med B</button>
+        <span class="medchips" id="medChips"></span>
+        <button class="chip" type="button" id="medEdit" aria-expanded="false">Edit</button>
       </div>
+      <form class="medform" id="medForm" hidden>
+        <input id="medNames" type="text" autocapitalize="words" spellcheck="false" placeholder="Your meds, separated by commas" aria-label="Your meds, separated by commas">
+        <button class="pill solid" type="submit">Save</button>
+      </form>
       <div class="xrow" id="cafRow" role="group" aria-label="Caffeine, tap once per drink">
         <span class="xlab">Caffeine</span>
       </div>
@@ -854,8 +867,23 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 
   /* rough averages per drink, in mg */
   var CAF = [['tea', 'Green tea', 30], ['latte', 'Latte', 130], ['v60', 'V60 filter', 130], ['esp', 'Espresso shot', 65]];
-  var MEDS = [['ma', 'Med A'], ['mb', 'Med B']];
-  function hasMeds(e) { return !!(e && e.meds && (e.meds.ma || e.meds.mb)); }
+  /* Meds are each person's own list, [{id, name}], kept on the device and synced in data.json beside the days.
+     A day stores only ids (e.meds = {id: true}), so renaming a med keeps its history. */
+  var MEDS_KEY = 'tallyweek.meds', MEDS_DIRTY = 'tallyweek.meds.dirty';
+  function loadMeds() { var l = loadList(MEDS_KEY); return l.filter(function (m) { return m && typeof m.id === 'string' && typeof m.name === 'string'; }); }
+  var medList = loadMeds(), medsDirty = localStorage.getItem(MEDS_DIRTY) === '1';
+  function saveMeds(dirtyToo) {
+    try { localStorage.setItem(MEDS_KEY, JSON.stringify(medList)); if (dirtyToo !== undefined) { medsDirty = dirtyToo; localStorage.setItem(MEDS_DIRTY, dirtyToo ? '1' : ''); } } catch (e) {}
+  }
+  function medName(id) { for (var i = 0; i < medList.length; i++) if (medList[i].id === id) return medList[i].name; return id; }
+  function medIds(e) { return e && e.meds && typeof e.meds === 'object' ? Object.keys(e.meds).filter(function (k) { return e.meds[k]; }) : []; }
+  function hasMeds(e) { return medIds(e).length > 0; }
+  /* ids used in the log but missing from the list (a log from before the list existed) are added, named by their id, to rename */
+  function adoptLoggedMeds() {
+    var known = {}, added = false; medList.forEach(function (m) { known[m.id] = 1; });
+    Object.keys(days).forEach(function (k) { if (days[k] && !days[k].ex) medIds(days[k]).forEach(function (id) { if (!known[id]) { known[id] = 1; medList.push({ id: id, name: id }); added = true; } }); });
+    if (added) saveMeds(true);
+  }
   function cafMg(e) { var c = e && e.caf, n = 0; if (c) CAF.forEach(function (x) { n += (Number(c[x[0]]) || 0) * x[2]; }); return n; }
   function missed(e) { var m = e && e.food && e.food.meals, out = []; if (m) [['b', 'breakfast'], ['l', 'lunch'], ['d', 'dinner']].forEach(function (x) { if (m[x[0]] && m[x[0]].skip) out.push(x[1]); }); return out; }
   function binged(e) { return !!(e && e.food && e.food.binge); }
@@ -913,7 +941,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     account: 'Synced',
     saving: 'Saving…',
     offline: 'Offline, saved on this device',
-    auth: 'Token not working · Reconnect',
+    auth: 'Key not working · Reconnect',
     error: 'Sync failed, saved on this device · Retry'
   };
   /* the save status is one small cloud icon: quiet when saved, and it shows words only when something needs you */
@@ -937,15 +965,15 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   var seen = new Set(loadList(SEEN_KEY));   // days this device has seen in data.json: only those can be deleted from here
   var gh = loadGh(), remoteSha = null, editCount = 0, lastEdit = {};
   loadDirty().forEach(function (k) { dirty.add(k); });
-  /* The log always lives in <owner>/tally-week-data, where <owner> comes from the site's own address (owner.github.io).
-     Only on another host (testing on a computer) is the username typed in. A wrong owner kept from an autofill is corrected here,
-     keeping the key. */
+  /* The log lives in <owner>/tally-week-data. By default <owner> comes from the site's own address (owner.github.io), so a copy
+     of the app on someone's own GitHub Pages finds their log by itself. Someone using another person's copy taps "Use my own log"
+     and types their username: that is kept with own: true. Any other owner (an old autofill) is corrected here, keeping the key. */
   function loadGh() {
     try {
       var g = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
       if (!g || !g.token) return null;
       var own = defaultOwner();
-      if (own && (g.owner !== own || g.repo !== 'tally-week-data')) { g.owner = own; g.repo = 'tally-week-data'; localStorage.setItem(GH_KEY, JSON.stringify(g)); }
+      if (own && !g.own && (g.owner !== own || g.repo !== 'tally-week-data')) { g.owner = own; g.repo = 'tally-week-data'; localStorage.setItem(GH_KEY, JSON.stringify(g)); }
       return g.owner ? g : null;
     } catch (e) { return null; }
   }
@@ -976,9 +1004,10 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     var text = j.content ? fromB64(j.content) : '';
     if (!text && j.download_url) text = await (await api(gh, '/contents/data.json?ref=' + encodeURIComponent(j.sha))).text();
     var body = text ? JSON.parse(text) : {};
+    remoteMeds = body && Array.isArray(body.meds) ? body.meds : null;
     return body && body.days && typeof body.days === 'object' ? body.days : {};
   }
-  var syncing = false, wanted = false;
+  var syncing = false, wanted = false, remoteMeds = null;
   async function sync() {
     if (!gh) { setSync('local'); return; }
     if (syncing) { wanted = true; return; }
@@ -998,11 +1027,17 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
         Object.keys(days).forEach(function (k) { if (days[k] && days[k].ex && !next[k]) next[k] = days[k]; });
         Object.keys(remote).forEach(function (k) { seen.add(k); });
         try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen))); } catch (e) {}
-        days = next; saveLocal(); scheduleRender();
-        if (!dirty.size) break;
+        days = next; saveLocal();
+        /* the med list: this device's edits win; otherwise take GitHub's. A copy written by an older app without a list gets ours again */
+        if (!medsDirty && remoteMeds) { medList = remoteMeds.filter(function (m) { return m && typeof m.id === 'string' && typeof m.name === 'string'; }); saveMeds(); }
+        adoptLoggedMeds();
+        if (!remoteMeds && medList.length) medsDirty = true;
+        scheduleRender();
+        if (!dirty.size && !medsDirty) break;
         setSync('saving');
         var sent = Array.from(dirty), mark = editCount;
-        var payload = JSON.stringify({ app: 'tally-week', v: 1, saved: new Date().toISOString(), days: sorted(real(days)) }, null, 1);
+        var medsSent = medsDirty;
+        var payload = JSON.stringify({ app: 'tally-week', v: 1, saved: new Date().toISOString(), meds: medList, days: sorted(real(days)) }, null, 1);
         var r = await api(gh, '/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Log ' + sent.slice(-3).join(', '), content: toB64(payload), sha: remoteSha || undefined }) });
         if (r.status === 409 || r.status === 422) continue;   // changed on another device meanwhile: read again and lay our days over it
         if (r.status === 401 || r.status === 403) throw new AuthError();
@@ -1010,7 +1045,8 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
         remoteSha = (await r.json()).content.sha;
         sent.forEach(function (k) { if (!(lastEdit[k] > mark)) dirty.delete(k); });
         saveDirty();
-        if (!dirty.size && !wanted) break;
+        if (medsSent && medsDirty) saveMeds(false);
+        if (!dirty.size && !medsDirty && !wanted) break;
       }
       setSync(dirty.size ? 'saving' : 'account');
       if (dirty.size) later(2000);
@@ -1037,24 +1073,41 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   }
 
   /* ---------- connect this device ---------- */
+  var LATER_KEY = 'tallyweek.later', ownMode = !!(gh && gh.own);
   function showConnect(open) {
     $('#connect').hidden = !open;
     $('#disconnect').hidden = !gh;
-    $('#ghOwner').hidden = !!defaultOwner();
-    if (defaultOwner()) $('#ghOwner').value = defaultOwner(); else if (gh) $('#ghOwner').value = gh.owner;
+    $('#notNow').hidden = !!gh;
+    var site = defaultOwner(), typing = !site || ownMode;
+    $('#ghOwner').hidden = !typing;
+    $('#useOwn').hidden = typing;
+    $('#ownHelp').hidden = !typing;
+    if (!typing) $('#ghOwner').value = site; else if (gh && $('#ghOwner').value === '') $('#ghOwner').value = gh.owner;
+    $('#connectWhere').innerHTML = site && !ownMode
+      ? 'This copy of Tally Week saves to <b>' + site.replace(/[^A-Za-z0-9-]/g, '') + '</b>\u2019s private log. If that\u2019s you, paste your key once. If not, tap <b>Use my own log</b>, or just log here.'
+      : 'Paste your GitHub key once. Your log then saves to your private <b>tally-week-data</b> repository, the same on your phone and your computer.';
     $('#storeWarn').hidden = storageWorks();
     renderNotices();
   }
+  $('#useOwn').addEventListener('click', function () {
+    ownMode = true; $('#ghOwner').value = ''; showConnect(true); $('#ghOwner').focus();
+  });
+  $('#notNow').addEventListener('click', function () {
+    try { localStorage.setItem(LATER_KEY, '1'); } catch (e) {}
+    showConnect(false); toast('Saving on this device. Tap the cloud to sync later');
+  });
   $('#connectForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    var token = $('#ghToken').value.trim(), owner = defaultOwner() || $('#ghOwner').value.trim();
-    if (defaultOwner()) $('#ghOwner').value = owner;   // undo a password manager's autofill of the hidden name field
-    if (!token) { toast('Paste your token first'); return; }
-    if (!validOwner(owner)) { toast('Add your GitHub username'); return; }
+    var site = defaultOwner(), own = !site || ownMode;
+    var token = $('#ghToken').value.trim(), owner = own ? $('#ghOwner').value.trim().replace(/^@/, '') : site;
+    if (!own) $('#ghOwner').value = owner;   // undo a password manager's autofill of the hidden name field
+    if (!token) { toast('Paste your key first'); return; }
+    if (!validOwner(owner)) { toast('Add your GitHub username (not your email)'); return; }
     var g = { token: token, owner: owner, repo: 'tally-week-data' };
+    if (own && site) g.own = true;
     try {
       var r = await api(g, '');
-      if (!r.ok) { toast(r.status === 404 || r.status === 401 ? "That token can't open " + owner + '/tally-week-data' : 'GitHub said ' + r.status); return; }
+      if (!r.ok) { toast(r.status === 404 || r.status === 401 ? "That key can't open " + owner + '/tally-week-data. Check the repository exists and the key picked it' : 'GitHub said ' + r.status); return; }
     } catch (e) { toast('Could not reach GitHub'); return; }
     gh = g;
     var kept = false;
@@ -1065,7 +1118,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     sync();
   });
   $('#disconnect').addEventListener('click', function () {
-    gh = null;
+    gh = null; ownMode = false;
     try { localStorage.removeItem(GH_KEY); } catch (e) {}
     showConnect(true); setSync('local');
   });
@@ -1076,7 +1129,8 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
 
   function initStore() {
     markReady();
-    if (!gh) { setSync('local'); showConnect(true); }
+    adoptLoggedMeds();
+    if (!gh) { setSync('local'); var later = false; try { later = localStorage.getItem(LATER_KEY) === '1'; } catch (e) {} showConnect(!later); }
     else { setSync('connecting'); sync(); }
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); });
     window.addEventListener('online', function () { sync(); });
@@ -1122,7 +1176,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     if (e.rest && !e.gym && !e.cls && !e.run) t.push('Rest');
     if (e.skip && !e.gym && !e.cls && !e.run) t.push((e.skip.proc ? 'Procrastinated' : "Didn't exercise") + (e.skip.tags && e.skip.tags.length ? ' · ' + e.skip.tags.join(', ') : '') + (e.skip.note ? ' · ' + short(e.skip.note) : ''));
     var xs = [];
-    if (hasMeds(e)) xs.push(MEDS.filter(function (m) { return e.meds[m[0]]; }).map(function (m) { return m[1]; }).join(' + '));
+    if (hasMeds(e)) xs.push(medIds(e).map(medName).join(' + '));
     var mg = cafMg(e); if (mg) xs.push('~' + mg + ' mg caffeine');
     if (xs.length) t.push(xs.join(' · '));
     return t;
@@ -1401,7 +1455,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
   function bodyCard() {
     var now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var foodDays = 0, miss = { breakfast: 0, lunch: 0, dinner: 0 }, binge = 0, bDow = [0, 0, 0, 0, 0, 0, 0];
-    var ma = 0, mb = 0, medDays = 0, cafDays = 0, cafSum = 0;
+    var medCount = {}, medDays = 0, cafDays = 0, cafSum = 0;
     var bMissB = 0, bMed = 0, noMedDays = 0, bNoMed = 0, cafB = 0, cafBn = 0, cafO = 0, cafOn = 0, logged = 0;
     for (var i = 0; i < 30; i++) {
       var d = addDays(now, -i), e = days[keyOf(d)];
@@ -1410,7 +1464,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
       var mg = cafMg(e), med = hasMeds(e), b = binged(e);
       if (e.food) { foodDays++; missed(e).forEach(function (m) { miss[m]++; }); }
       if (b) { binge++; bDow[(d.getDay() + 6) % 7]++; if (missed(e).indexOf('breakfast') >= 0) bMissB++; }
-      if (med) { medDays++; if (e.meds.ma) ma++; if (e.meds.mb) mb++; if (b) bMed++; } else { noMedDays++; if (b) bNoMed++; }
+      if (med) { medDays++; medIds(e).forEach(function (id) { medCount[id] = (medCount[id] || 0) + 1; }); if (b) bMed++; } else { noMedDays++; if (b) bNoMed++; }
       if (mg) { cafDays++; cafSum += mg; }
       if (b) { if (mg) { cafB += mg; cafBn++; } } else if (mg) { cafO += mg; cafOn++; }
     }
@@ -1431,8 +1485,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
       '<div class="skipgrid">' +
       '<div class="skipcol"><span class="label">Missed meals</span>' + rows + '</div>' +
       '<div class="skipcol"><span class="label">Meds and caffeine</span>' +
-        '<div class="kv"><span>Med A</span><b>' + ma + (ma === 1 ? ' day' : ' days') + '</b></div>' +
-        '<div class="kv"><span>Med B</span><b>' + mb + (mb === 1 ? ' day' : ' days') + '</b></div>' +
+        medList.map(function (m) { var n = medCount[m.id] || 0; return '<div class="kv"><span>' + escText(m.name) + '</span><b>' + n + (n === 1 ? ' day' : ' days') + '</b></div>'; }).join('') +
         '<div class="kv"><span>Caffeine, average</span><b>' + (cafDays ? '~' + Math.round(cafSum / cafDays) + ' mg a day' : 'none logged') + '</b></div>' +
       '</div>' +
       '<div class="skipcol"><span class="label">Binges</span>' + (facts.length ? facts.map(function (f) { return '<p class="fact">' + f + '</p>'; }).join('') : '<p class="insight">No binges logged in the last 30 days.</p>') + '</div>' +
@@ -1618,7 +1671,7 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     });
     $('#bingeBtn').setAttribute('aria-pressed', binged(e) ? 'true' : 'false');
     $('#bingeWrap').hidden = !binged(e);
-    document.querySelectorAll('.chip.med').forEach(function (b) { b.setAttribute('aria-pressed', e.meds && e.meds[b.dataset.med] ? 'true' : 'false'); });
+    renderMedChips(e);
     document.querySelectorAll('.chip.caf').forEach(function (b) {
       var n = e.caf && Number(e.caf[b.dataset.caf]) || 0;
       b.classList.toggle('on', n > 0);
@@ -1848,13 +1901,38 @@ h1, h2, h3, .dnum, .range, .summary, .stat b, .tog .tname, .big, .boom .msg, .mh
     commit(openKey); syncExtras();
   });
   $('#bingeNote').addEventListener('input', function (ev) { var e = days[openKey]; if (!binged(e)) return; e.food.binge.note = ev.target.value; commit(openKey); });
-  document.querySelectorAll('.chip.med').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var e = entry(openKey); if (!e.meds || typeof e.meds !== 'object') e.meds = {};
-      if (e.meds[b.dataset.med]) delete e.meds[b.dataset.med]; else e.meds[b.dataset.med] = true;
-      if (!hasMeds(e)) delete e.meds;
-      commit(openKey); syncExtras();
+  function escText(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function renderMedChips(e) {
+    var box = $('#medChips'); box.textContent = '';
+    medList.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip med'; b.dataset.med = m.id; b.textContent = m.name;
+      b.setAttribute('aria-pressed', e && e.meds && e.meds[m.id] ? 'true' : 'false');
+      box.appendChild(b);
     });
+    $('#medEdit').textContent = medList.length ? 'Edit' : '+ Add your meds';
+  }
+  $('#medChips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chip.med'); if (!b) return;
+    var e = entry(openKey); if (!e.meds || typeof e.meds !== 'object') e.meds = {};
+    if (e.meds[b.dataset.med]) delete e.meds[b.dataset.med]; else e.meds[b.dataset.med] = true;
+    if (!hasMeds(e)) delete e.meds;
+    commit(openKey); syncExtras();
+  });
+  $('#medEdit').addEventListener('click', function () {
+    var f = $('#medForm'), open = f.hidden;
+    f.hidden = !open; $('#medEdit').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { $('#medNames').value = medList.map(function (m) { return m.name; }).join(', '); $('#medNames').focus(); }
+  });
+  /* names are matched to the old list in order, so renaming keeps each med's past days */
+  $('#medForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var names = $('#medNames').value.split(',').map(function (t) { return t.trim().slice(0, 40); }).filter(Boolean).slice(0, 8);
+    medList = names.map(function (n, i) { return { id: medList[i] ? medList[i].id : 'm' + Date.now().toString(36) + i, name: n }; });
+    saveMeds(true);
+    $('#medForm').hidden = true; $('#medEdit').setAttribute('aria-expanded', 'false');
+    renderMedChips(days[openKey]); scheduleRender();
+    if (gh) { setSync('saving'); later(300); }
   });
   var cafLast = [];
   $('#cafRow').addEventListener('click', function (ev) {
